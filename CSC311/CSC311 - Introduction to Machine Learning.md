@@ -910,4 +910,65 @@ $$
 - Dw about derivation of multivariate Gaussian parameter MLEs, put formulas on aid sheet
 - Convert between eigenvector coordinate system 
 - Study the missing values project proposal question
+# <u>10: Dimensionality Reduction</u>
+## <u>Principal Component Analysis</u>
+**Dimensionality Reduction:** reducing the number of dimensions of data to help visualize, extract meaningful patterns or features, and compress data with **minimal information loss**
+
+**Principal Component Analysis:** PCA finds the few directions along which the data spreads out the most and describes each data point using only those directions
+- In many data sets, **some features are related to each other**, so the data does not spread out equally in every direction
+	- Consider a horizontally oriented pancake in $\mathbb{R}^3$; we can project this onto $\mathbb{R}^2$ by flattening it in the $z$ direction without losing much information
+		- This is called **projection** onto a **subspace**
+
+
+**Subspace:** a subset of a vector space that is a vector space itself; ie. is closed under addition and scalar multiplication and contains $\mathbf{0}$
+- A **one-dimensional subspace** of $\mathbb{R}^2$ is a line **through the origin** along a **unit** vector $\mathbf{u}\in \mathbb{R}^2$, ie. $S=\{ z\mathbf{u}:z\in \mathbb{R} \}$ 
+	- **Orthogonal Projection:** for a point $\mathbf{x}\in \mathbb{R}^2$, the point $\hat{\mathbf{x}}=\arg\min_{\mathbf{v}\in S} ||\mathbf{x}-\mathbf{v}||\in S$ is the unique point in with the smallest Euclidean distance to $\mathbf{x}$
+	- **Representation:** or **code** of $\mathbf{x}$ in terms of $S$ is $z=\mathbf{x}^\top\mathbf{u}$, and is the signed magnitude of the projection
+		- The representation **is the actual dimensionally reduced data** that we want and the final result of PCA
+	- **Reconstruction:** equivalent to the orthogonal projection; $\hat{\mathbf{x}}=z\mathbf{u}=(\mathbf{x}^\top\mathbf{u})\mathbf{u}$
+		- The reconstruction is the view of the dimensionally reduced data in the original dimension and is useful for calculating errors (more below)
+- For a $\mathbb{R}^D$ space, a $\mathbb{R}^K$ subspace where $K<D$ is defined by an **orthonormal basis** of $K$ **unit** vectors $\mathbf{u}_{1},\mathbf{u}_{2},\dots,\mathbf{u}_{K}\in \mathbb{R}^D$ which are orthonormal meaning **pairwise perpendicular**
+	- **Orthonormal Basis:** the matrix $\mathbf{U}=[\mathbf{u}_{1}\;\mathbf{u}_{2}\;\dots\;\mathbf{u}_{K}]\in \mathbb{R}^{D\times K}$
+	- **Representation:** for a given vector $\mathbf{x}\in \mathbb{R}^D$, the code is $\mathbf{z}=\mathbf{U}^\top\mathbf{x}\in \mathbb{R}^K$ and represents the point in the reduced dimension $K$
+	- **Reconstruction:** the orthogonal projection is then $\hat{\mathbf{x}}=\mathbf{U}\mathbf{z}=\mathbf{U}\mathbf{U}^\top\mathbf{x}\in \mathbb{R}^D$
+
+We measure the amount of information in a set of data points through its variance or spread; recall information theory, then we can:
+- Aim for a subspace that **minimizes the information lost** by the projection, or **equivalently**:
+- Aim for a subspace that **maximizes the variance**
+- We want the spread around the mean, but the reconstructions will be spread around the origin; we align this by first **shifting** all the data points $\mathbf{x}^{(i)}-\boldsymbol{\mu}$ making the new mean $\boldsymbol{\mu}=\mathbf{0}$
+**Reconstruction Error:** for a given data point $\mathbf{x}$, the squared Euclidian distance $||\mathbf{x}-\hat{\mathbf{x}}||^2$
+- Then we can aim to choose the subspace that minimizes the **average reconstruction error over the data set**; ie. $\min_{\mathbf{U}:\mathbf{U}^\top \mathbf{U} = \mathbf{I}} \;\frac{1}{N} \sum_{i=1}^N \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2$
+- The constraint $\{ \mathbf{U}:\mathbf{U}^\top \mathbf{U} = \mathbf{I} \}$ is that the basis vectors in $\mathbf{U}$ are orthonormal, ie. pairwise perpendicular, meaning each pairwise dot product is $\mathbf{u}_{j}\cdot \mathbf{u}_{k}=0$ (except $\mathbf{u}_{j}\cdot \mathbf{u}_{j}=1$)
+**Variance of Reconstructions:** 
+- We can aim to maximize the variance of the **reconstructions set**; ie. $\max_{\mathbf{U}:\mathbf{U}^\top \mathbf{U} = \mathbf{I}} \; \frac{1}{N} \sum_{i=1}^N \|\hat{\mathbf{x}}^{(i)} - \boldsymbol{\mu}\|^2=\max_{\mathbf{U}:\mathbf{U}^\top \mathbf{U} = \mathbf{I}} \; \frac{1}{N} \sum_{i=1}^N \|\hat{\mathbf{x}}^{(i)}\|^2$ since we initially shifted the data to be centred around $\boldsymbol{\mu}=\mathbf{0}$
+**Theorem:** average reconstruction error $+$ variance of reconstructions $=$ variance of original data
+1. Note through geometric intuition in the plane (or algebraic proof) that $\hat{\mathbf{x}}^\top\cdot(\mathbf{x}-\hat{\mathbf{x}})=0$, ie. the rejection is perpendicular to the subspace
+2. Apply the Pythagorean theorem above with the two sides being the rejection and the reconstruction, then $||\mathbf{x}^{(i)}-\hat{\mathbf{x}}^{(i)}||^2+||\hat{\mathbf{x}}^{(i)}||^2=||\mathbf{x}^{(i)}||^2$
+3. Averaging over all $N$ data points gives $\frac{1}{N} \sum_{i=1}^N \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 + \frac{1}{N} \sum_{i=1}^N \|\hat{\mathbf{x}}^{(i)}\|^2 = \frac{1}{N} \sum_{i=1}^N \|\mathbf{x}^{(i)}\|^2$ which is precisely the theorem above
+	- Consider that the variance of the original data points is a constant here; thus minimizing the average reconstruction error over $\mathbf{U}$ is equivalent to maximizing the variance of the reconstructions over $\mathbf{U}$!
+
+
+The PCA algorithm given $N$ data points $\mathbf{x}^{(1)}, \mathbf{x}^{(2)}, \dots, \mathbf{x}^{(N)} \in \mathbb{R}^D$ computes the representation $\mathbf{z}^{(i)}\in \mathbb{R}^K$ for each data point that preserves as much variance as possible
+1. Centre the original data around $\boldsymbol{\mu}=\mathbf{0}$
+	- Further standardization by dividing each feature by its standard deviation can be done but **only if the units or scales are different**
+		- Whereas if units and scales are comparable but some features have much higher variance, that is actually desirable information for PCA and should not be standardized
+2. Compute the covariance matrix, noting $\boldsymbol{\mu}=\mathbf{0}$ from the first step
+	- $\boldsymbol{\Sigma} = \frac{1}{N} \sum_{i=1}^N \left(\mathbf{x}^{(i)} - \boldsymbol{\mu}\right)\left(\mathbf{x}^{(i)} - \boldsymbol{\mu}\right)^\top = \frac{1}{N} \sum_{i=1}^N {\mathbf{x}}^{(i)} \left({\mathbf{x}}^{(i)}\right)^\top\in \mathbb{R}^{D\times D}$
+	- $\boldsymbol\Sigma_{jj} = \frac{1}{N} \sum_{i=1}^N {x}^{(i)}_j \, {x}^{(i)}_j$ is the **diagonal** entry containing the **variance** of the $j$th feature 
+	- $\boldsymbol\Sigma_{jk}$ is the **off-diagonal** entry containing the **covariance** between features $j,k$ 
+3. Find the principal components, recall the spectral decomposition of $\boldsymbol\Sigma$
+	- $\boldsymbol{\Sigma} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$ where $\mathbf{Q}=[\mathbf{u}_{1}\;\mathbf{u}_{2}\;\dots\;\mathbf{u}_{D}]$ and $\boldsymbol{\Lambda}=\text{diag}(\lambda_{1},\lambda_{2},\dots,\lambda_{D})$
+	- The column vectors of $\mathbf{Q}$ are the **principal components** of $\boldsymbol\Sigma$, and each $\lambda_{j}$ component of $\boldsymbol{\Lambda}$ represents the **variance along the direction** of the $j$th principal component
+4. Choose the top $K$ principal components
+	- Simply sort $\boldsymbol\Lambda$ in descending order and select the $K$ top principal component indices for $\mathbf{U}_{K}\in \mathbb{R}^{D\times K}$, thereby maximizing variance as desired 
+5. Compute the representations
+	- Compute the representations onto the subspace spanned by the basis determined above via $\mathbf{z}^{(i)}=\mathbf{U}_{K}^\top\mathbf{x}^{(i)}\in \mathbb{R}^K$
+	- The $j$th entry of $\mathbf{z}^{(i)}$ is the coordinate of the $i$th data point along the $j$th principal component
+	- We can also compute the representations all at once; let $\mathbf{X}\in \mathbb{R}^{N\times D}$ with rows $\mathbf{X}_{i}=\mathbf{x}^{(i)\top}$, then the representations are $\mathbf{Z}^{N\times K}$ with rows $\mathbf{Z}_{i}=\mathbf{z}^{(i)\top}$ by $\mathbf{Z}=\mathbf{X}\mathbf{U}_{K}$
+
+**Fraction of Variance Explained:** we can use the eigenvalues directly to measure how much information the computed representations keep; $\frac{\lambda_{1}+\lambda_{2}+\dots+\lambda_{K}}{\lambda_{1}+\lambda_{2}+\dots+\lambda_{D}}$ which is in $[0,1]$
+- This provides a way to choose $K$; for example, we can pick the smallest $K$ whose principal components explain at least $95\%$ of the variance
+- A more involved approach is to reconstruct the original data points using the representations, undo the mean shift, and compute the average reconstruction error
+	- However, the two approaches measure the same thing from opposite sides as aforementioned; it turns out the average reconstruction error is simply the remaining unexplained variance $\lambda_{K+1}+\lambda_{K+2}+\dots+\lambda_{D}$
+
 

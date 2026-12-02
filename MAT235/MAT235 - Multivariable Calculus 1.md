@@ -174,6 +174,9 @@ $$
 **Divergence-Free:** a vector field $\mathbf{F}$ is divergence-free or a **solenoid** if $\text{div}\mathbf{F}=0$ everywhere on its domain
 
 With the graph of $\mathbf{F}$, we can determine the sign of divergence at a point by determining whether there is more outward flow than inward in each axis direction
+
+
+Vector fields with both $\text{div}\mathbf{F}(x,y,z)=0$ and $\text{curl}\mathbf{F}(x,y,z)=\mathbf{0}$ are **constant vector fields**
 ## <u>14: Partial Derivatives</u>
 ### <u>14.1: Functions of Several Variables</u>
 A **function** $f$ **of two variables** is a rule that assigns to each ordered pair of real numbers $(x,y)$ in a set $D$, a unique real number denoted $f(x,y)$
@@ -369,6 +372,8 @@ $$
 The direction vector must be a unit vector as a consequence of the definition of derivative as the **per unit** instantaneous rate of change
 - With single variable functions, $h$ itself was the distance per unit of which we were measuring the slope of the tangent line
 - Now $h$ becomes a scalar on the direction vector, and since per unit instantaneous rate of change implies $h=1$, to get $h\cdot||\mathbf{u}||=1\cdot||\mathbf{u}||=1$ we require $||\mathbf{u}||=1$; ie. $\mathbf{u}$ has to be a unit vector
+- Specifically, if an object moves with velocity $\mathbf{v}$, then the rate of change along velocity $\mathbf{v}$ of $f$ with respect to time $t$ is $\frac{d}{dt}f(x,y)=\nabla f(x,y)\cdot \mathbf{v}$
+	- Note, we do not require the velocity to be a unit vector
 
 Recall from local linearity that the differential $f_{x}(x,y)dx+f_{y}(x,y)dy$ locally approximates $\Delta f$ by $df$ given that $f$ is **differentiable** at $(x,y)$ (meaning both partials exist and are continuous; will define this in Chapter 14.8), thus as $h\to 0$:
 $$
@@ -402,7 +407,7 @@ $$
 $$
 From this definition, we deduce that the gradient must point in the exact direction of the **greatest directional derivative** at a point:
 - The directional derivative is measured per unit; $||\mathbf{u}||=1=\sqrt{u_{x}^2+u_{y}^2 }\implies u_{y}=\sqrt{1-u_{x}^2}\implies f_{\mathbf{u}}(x,y)=f_{x}(x,y)u_{x}+f_{y}(x,y)(\sqrt{1-u_{x}^2})$ which is a single variable function of $u_{x}$ (the partial derivatives are constants at a given point)
-- Then to get the critical points of $f_{\mathbf{u}}(x,y)$ with respect to $u_{x}$ we set $\frac{d}{d u_{x}}f_{\mathbf{u}}(x,y)=0=f_{x}(x,y)-f_{y}(x,y)\left(\frac{-u_{x}}{\sqrt{1-u_{x}^2}}\right)$ from which we simplify to $\frac{f_{x}(x,y)}{f_{y}(x,y)}=\frac{u_{x}}{u_{y}}$
+- Then to get the critical points of $f_{\mathbf{u}}(x,y)$ with respect to $u_{x}$ we set $\frac{d}{d u_{x}}f_{\mathbf{u}}(x,y)=0=f_{x}(x,y)-f_{y}(x,y)\left(\frac{u_{x}}{\sqrt{1-u_{x}^2}}\right)$ from which we simplify to $\frac{f_{x}(x,y)}{f_{y}(x,y)}=\frac{u_{x}}{u_{y}}$
 	- Thus the directional derivative is maximized and minimized when the ratio of the direction vector components is the same as that of the components of the gradient
 	- This is intuitive if we express the components of the direction vector as a function that forms a half circle (ie. is non-linear) on $x \in[-1,1]$ where $y=f(x)=\sqrt{1-x^2}$ and $f'(x)=-\frac{x}{\sqrt{1-x^2}}$
 		- This is why simply taking $\mathbf{i}$ or $\mathbf{j}$ as the direction by whichever partial in the gradient is greater **does not maximize** the directional derivative; the derivative of $y$ with respect to $x$ near $x=\pm1$ goes to $\pm \infty$ (ie. small change in $x$ yields relatively large change in $y$)
@@ -418,15 +423,26 @@ From this we can again deduce the relationship between the directional derivativ
 - $f_{\mathbf{u}}(x,y)=||\nabla f(x,y)||$ is the **maximum**, and occurs when $\cos\theta=1$ so $\theta=0$; when $\nabla f$ and $\mathbf{u}$ point in the exact **same** direction
 - $f_{\mathbf{u}}(x,y)=-||\nabla f(x,y)||$ is the **minimum**, and occurs when $\cos\theta=-1$ so $\theta=\pi$; when $\nabla f$ and $\mathbf{u}$ point in the exact **opposite** directions
 - $f_{\mathbf{u}}(x,y)=0$ suggests the direction vector is pointing in a direction which would keep you **along the same level curve** of the surface, and occurs when $\cos\theta=0$ so $\theta=\pm\frac{\pi}{2}$; when $\nabla f$ and $\mathbf{u}$ are perpendicular
-	- Then we have $\nabla f(x,y)\cdot \mathbf{u}=0$; in the $xy$-plane there are always two such direction vectors pointing in exactly opposite directions, which is intuitive as left and right along a level curve
-The gradient vector **points in the direction of the greatest rate of change at a point** and the **magnitude of the gradient vector is that rate of change** (recall though, the gradient is a vector in $\mathbb{R}^2$)
-- Recall for differentiable $f$, the contour diagram begins to resemble linear contours as we zoom in by local linearity; thus, the gradient points in the direction **perpendicular to the contour** towards the next higher value, since that is the shortest distance / highest rate of change to the next contour
+	- Then we have $\nabla f(x,y)\cdot \mathbf{u}=0$; in the $xy$-plane there are always two such direction vectors pointing in exactly opposite directions, which is intuitive as left and right along a level curve 
+
+The gradient vector **points in the direction of the greatest rate of change at a point** and the **magnitude of the gradient vector is that rate of change** (but recall, the gradient is a vector in $\mathbb{R}^2$)
+- We can see this algebraically $f_{\nabla f(x,y)}(x,y)= \nabla f(x,y) \cdot \frac{\nabla f(x,y)}{\Vert{}\nabla f(x,y)\Vert{}} = \frac{\Vert{}\nabla f(x,y)\Vert{}^2}{\Vert{}\nabla f(x,y)\Vert{}} = \Vert{}\nabla f(x,y)\Vert{}$
+- Recall for differentiable $f$, the contour diagram begins to resemble linear contours as we zoom in by local linearity; thus, the gradient points in the direction **perpendicular to the contour** towards the next higher value
+	- Intuitively, since that is the **shortest distance / highest rate of change to the next contour** in a linear case
 	- This also means that the **magnitude of the gradient is larger between contours that are closer together**, and smaller between contours farther apart
 
 
 All concepts above extend directly to three or more variable functions. Specifically for three variables, gradient vectors are lines in $\mathbb{R}^3$, and are **perpendicular to the level surface** at each given point
 - Thus, the gradients here are **normal vectors** to **tangent planes**; with the gradient and given point we can substitute into the dot product with the normal vector form of a plane to determine the tangent plane, ie. $f_{x}(a,b,c)(x-a)+f_{y}(a,b,c)(y-b)+f_{z}(a,b,c)(z-c)=0$ and its simplified form
 	- This is the $\mathbb{R}^3$ extension of the above concept of gradients being perpendicular to contours (and now surfaces), and of direction vectors which are perpendicular to the gradient being along level surfaces (in $\mathbb{R}^3$ these are all direction vectors on the tangent plane to which the gradient is normal)
+
+Since gradients are normal vectors to level curves / tangent lines and level surfaces / tangent planes, we also get the following arithmetic result going from normal form to $z=mx+ny+p$ form:
+$$
+\begin{align}
+&0=f_{x}(a,b,c)(x-a)+f_{y}(a,b,c)(y-b)+f_{z}(a,b,c)(z-c) \\
+\implies &z=\left(c-\frac{f_{x}}{f_{z}}a+\frac{f_{y}}{f_{z}}b\right)+\left(-\frac{f_{x}}{f_{z}}\right)x+\left(-\frac{f_{y}}{f_{z}}\right)y
+\end{align}
+$$
 ### <u>[14.8]: Differentiability</u>
 Consider how we can reinterpret the definition of differentiability for single variable functions:
 $$
@@ -453,7 +469,7 @@ The above also means that a differentiable function at a point **necessarily has
 Then, to show that a function is **not differentiable** at a point $(a,b)$, we can:
 - Show that the relative error limit above is not $0$; this is often impractical, the methods below are used instead
 	- Show the contrapositive; that **one or both partial derivatives do not exist**, usually from the definition of partial derivatives, especially with piecewise function
-		- In simpler cases it may be possible be possible to simply determine the partial derivative functions and show that they are undefined at some points, etc.
+		- In simpler cases it may be possible to simply determine the partial derivative functions and show that they are undefined at some points, etc.
 	- Show that the function is **not continuous** at $(a,b)$; recall, to do this it suffices to show **one path** (usually $x=y$ is easiest) with which the limit of the function at $(a,b)$ is not equal to $f(a,b)$
 
 There is a simpler definition; if the partial derivatives $f_{x},f_{y}$ **exist and are continuous** on a small disk centered at the point $(a, b)$, then $f$ is **differentiable** at $(a, b)$
@@ -461,7 +477,7 @@ There is a simpler definition; if the partial derivatives $f_{x},f_{y}$ **exist 
 	- This is another definition of **smoothness**; recall the other definition which gave us $C^2$
 - Again, note the converse is not necessarily true; a **differentiable function can have discontinuous partials** at a point
 - Intuitively, differentiability at a point $(a,b)$ is defined as the existence of a tangent plane to the surface at that point (following from the existence of continuous partials); similar to the single variable definition with the existence of a tangent line
-Then, to show that a function is differentiable, we can:
+Then, to **show that a function is differentiable**, we can:
 - Show that both partial derivatives exist and are continuous 
 ### <u>14.7: Extrema</u>
 **Fermat's Theorem:** if $f(x,y)$ has a local maximum or local minimum at a point $(a,b)$ and is **differentiable** there (recall, this means $f_{x}(a,b)$ and $f_{y}(a,b)$ exist and are continuous), then $f_{x}(a,b)=f_{y}(a,b)=0$

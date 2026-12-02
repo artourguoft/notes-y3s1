@@ -329,7 +329,7 @@ Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial
 - **Phase 2:**
 	- **Case 1:** if the Simplex above terminates with $\mathbf{y}=\mathbf{0}$
 		- Remove the columns with the artificial variables and replace the cost row with the original cost
-			- Ensure the original objective row now satisfies requirements of all 0s in basic columns, otherwise do more row reduction; this is a shortcut compared to just starting with the original tableau and the new basis
+			- Ensure the original objective row now satisfies requirements of **all 0s in basic columns**, otherwise do more row reduction; this is a shortcut compared to just starting with the original tableau and the new basis
 	- **Case 2:** if the Simplex above terminates with $\mathbf{y}\neq \mathbf{0}$; we ignore this case
 - If objective functions ever have decimal coefficients, just multiply them by some magnitude of 10 and divide back in the end
 
@@ -337,3 +337,17 @@ Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial
 ==For n variables and m independent equality constraints, Dimension=n−m provided the constraints are consistent and the nonnegativity constraints do not reduce the dimension further.
 So, one equality in three variables gives a plane; two give a line; and three independent equalities give a point (before accounting for nonnegativity restrictions).==
 
+
+
+Weak Duality: for any $\mathbf{x}$ feasible solution to primal min problem, $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$
+Corollary 1: $\max_{\mathbf{p}\in dual}(\mathbf{p}^\top\mathbf{b})\leq \min_{\mathbf{x}\in primal}(\mathbf{c}^\top\mathbf{x})$
+Corollary 2: 
+- If primal optimal cost is $-\infty$ then the dual is infeasible
+	- Proof: suppose dual is feasible, then $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$ which is a contradiction due to infinity
+- If dual optimal cost is $\infty$ then the primal is infeasible
+	- Proof: similar to above
+Corollary 3: if $\mathbf{p}^\top\mathbf{b}= \mathbf{c}^\top\mathbf{x}$ then $\mathbf{x},\mathbf{p}$ are optimal solutions of the primal and dual problems
+- Proof: let $\mathbf{y}$ be any feasible primal solution, then by weak duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{y}$ by which $\mathbf{c}^\top\mathbf{x}=\min_{\mathbf{y}}\mathbf{c}^\top\mathbf{y}$, and similar proof that $\mathbf{p}$ is a maximizer
+
+Strong Duality: if an LPP has an optimal solution, so does its dual, and the respective optimal costs are equal
+- 
