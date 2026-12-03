@@ -350,4 +350,11 @@ Corollary 3: if $\mathbf{p}^\top\mathbf{b}= \mathbf{c}^\top\mathbf{x}$ then $\ma
 - Proof: let $\mathbf{y}$ be any feasible primal solution, then by weak duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{y}$ by which $\mathbf{c}^\top\mathbf{x}=\min_{\mathbf{y}}\mathbf{c}^\top\mathbf{y}$, and similar proof that $\mathbf{p}$ is a maximizer
 
 Strong Duality: if an LPP has an optimal solution, so does its dual, and the respective optimal costs are equal
-- 
+
+Complementary Slackness proof:
+- Let $u_{i}=p_{i}(\mathbf{a}_{i}^\top\mathbf{x}-b_{i})$ and $v_{j}=(c_{j}-\mathbf{p}^\top\mathbf{A}_{j})x_{j}$
+- In weak duality we proved $u_{i},v_{j}\geq 0$ and $\mathbf{c}^\top\mathbf{x}-\mathbf{p}^\top\mathbf{b}=\sum u_{i}+\sum v_{j}$
+- Assuming $\mathbf{x},\mathbf{p}$ are optimal, by strong duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ but then $\sum u_{i}+\sum v_{j}=0$, which means $u_{i},v_{j}=0$ as needed
+- Other direction: assuming $u_{i},v_{j}=0$ then $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ and by corollary 3 of weak duality that means $\mathbf{x},\mathbf{p}$ are optimal
+
+
