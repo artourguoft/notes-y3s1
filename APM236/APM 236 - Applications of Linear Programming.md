@@ -332,29 +332,47 @@ Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial
 			- Ensure the original objective row now satisfies requirements of **all 0s in basic columns**, otherwise do more row reduction; this is a shortcut compared to just starting with the original tableau and the new basis
 	- **Case 2:** if the Simplex above terminates with $\mathbf{y}\neq \mathbf{0}$; we ignore this case
 - If objective functions ever have decimal coefficients, just multiply them by some magnitude of 10 and divide back in the end
+# <u>Duality</u>
+![[Screenshot 2026-12-03 at 4.36.57 PM.png|920]]
+Note:
+- The objective $\mathbf{p}^\top\mathbf{b}=\mathbf{b}^\top\mathbf{p}$ the latter of which may be more intuitive since the new variables in the dual are $\mathbf{p}$ and $\mathbf{b}$ is effectively the new cost
+- The number of variables / single variable constraints in the dual is the number of rows in the primal matrix $\mathbf{A}$
+- If single variable constraints in the primal the same sign (ie. one of the named forms) in the primal, then:
+	- $\mathbf{x}\geq \mathbf{0}\to \mathbf{A}^\top\mathbf{p}\leq \mathbf{c}$
+	- $\mathbf{x}\leq \mathbf{0}\to \mathbf{A}^\top\mathbf{p}\geq \mathbf{c}$
+	- $\mathbf{x}\text{ free}\to \mathbf{A}^\top\mathbf{p}= \mathbf{c}$
+- The **dual of the dual** is the original primal
+
+
+**Weak Duality:** for any feasible $\mathbf{x}$ to a primal problem and feasible $\mathbf{p}$ to its dual problem; $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$
+- Proof:xs
+	- ==A==
+- **Corollary 1:** if both objective functions attain finite optima, then $\max(\mathbf{p}^\top\mathbf{b})\leq \min(\mathbf{c}^\top\mathbf{x})$
+- **Corollary 2:** 
+	- If $\mathbf{c}^\top\mathbf{x}=-\infty$ then the dual is infeasible; suppose dual is feasible, then $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}=-\infty$ which is a contradiction
+	- If $\mathbf{p}^\top\mathbf{b}=\infty$ then the primal is infeasible; suppose primal is feasible, then $\infty=\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$ which is a contradiction
+- **Corollary 3:** if $\mathbf{p}^\top\mathbf{b}= \mathbf{c}^\top\mathbf{x}$ then $\mathbf{x},\mathbf{p}$ are optimal solutions to the primal and dual problems respectively
+	- Let $\mathbf{y}\neq \mathbf{x}$ be any primal BFS, then by weak duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{y}$ by which $\mathbf{c}^\top\mathbf{x}\leq\mathbf{c}^\top\mathbf{y}$, meaning $\mathbf{x}$ is optimal since its a minimization
+	- Let $\mathbf{q}\neq \mathbf{p}$ be any dual BFS, then by weak duality $\mathbf{q}^\top\mathbf{x}\leq\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ by which $\mathbf{q}^\top\mathbf{x}\leq\mathbf{p}^\top\mathbf{b}$, meaning $\mathbf{p}$ is optimal since its a maximization
+- Note, weak duality applies to feasible solutions, not just BFS (ex. unbounded feasible sets)
+
+**Strong Duality:** if an LPP has an optimal solution, so does its dual, and the respective optimal costs are equal
+- Proof: ==a==
+# <u>Complementary Slackness</u>
+**Complementary Slackness:** let $\mathbf{x},\mathbf{p}$ be feasible solutions to the primal and dual respectively; then $\mathbf{x},\mathbf{p}$ are optimal solutions iff:
+- For all $i\in \{ 1,\dots,m \}$ we have $p_{i}(\mathbf{a}_{i}^\top\mathbf{x}-b_{i})=0$, and
+- For all $j\in \{ 1,\dots,n \}$ we have $(c_{j}-\mathbf{p}^\top\mathbf{A}_{j})x_{j}=0$
+
+Proof:
+- Let $u_{i}=p_{i}(\mathbf{a}_{i}^\top\mathbf{x}-b_{i})$ and $v_{j}=(c_{j}-\mathbf{p}^\top\mathbf{A}_{j})x_{j}$
+- In weak duality we proved $u_{i},v_{j}\geq 0$ and $\mathbf{c}^\top\mathbf{x}-\mathbf{p}^\top\mathbf{b}=\sum u_{i}+\sum v_{j}$
+	- Direction 1: assume $\mathbf{x},\mathbf{p}$ are optimal, then by strong duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$, but then $\sum u_{i}+\sum v_{j}=0$, which means $u_{i},v_{j}=0$ as needed
+	- Direction 2: assume $u_{i},v_{j}=0$, then $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ and by Corollary 3 of weak duality that means $\mathbf{x},\mathbf{p}$ are optimal
+
+Application:
+- ==A==
+
 
 
 ==For n variables and m independent equality constraints, Dimension=n−m provided the constraints are consistent and the nonnegativity constraints do not reduce the dimension further.
 So, one equality in three variables gives a plane; two give a line; and three independent equalities give a point (before accounting for nonnegativity restrictions).==
-
-
-
-Weak Duality: for any $\mathbf{x}$ feasible solution to primal min problem, $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$
-Corollary 1: $\max_{\mathbf{p}\in dual}(\mathbf{p}^\top\mathbf{b})\leq \min_{\mathbf{x}\in primal}(\mathbf{c}^\top\mathbf{x})$
-Corollary 2: 
-- If primal optimal cost is $-\infty$ then the dual is infeasible
-	- Proof: suppose dual is feasible, then $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$ which is a contradiction due to infinity
-- If dual optimal cost is $\infty$ then the primal is infeasible
-	- Proof: similar to above
-Corollary 3: if $\mathbf{p}^\top\mathbf{b}= \mathbf{c}^\top\mathbf{x}$ then $\mathbf{x},\mathbf{p}$ are optimal solutions of the primal and dual problems
-- Proof: let $\mathbf{y}$ be any feasible primal solution, then by weak duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{y}$ by which $\mathbf{c}^\top\mathbf{x}=\min_{\mathbf{y}}\mathbf{c}^\top\mathbf{y}$, and similar proof that $\mathbf{p}$ is a maximizer
-
-Strong Duality: if an LPP has an optimal solution, so does its dual, and the respective optimal costs are equal
-
-Complementary Slackness proof:
-- Let $u_{i}=p_{i}(\mathbf{a}_{i}^\top\mathbf{x}-b_{i})$ and $v_{j}=(c_{j}-\mathbf{p}^\top\mathbf{A}_{j})x_{j}$
-- In weak duality we proved $u_{i},v_{j}\geq 0$ and $\mathbf{c}^\top\mathbf{x}-\mathbf{p}^\top\mathbf{b}=\sum u_{i}+\sum v_{j}$
-- Assuming $\mathbf{x},\mathbf{p}$ are optimal, by strong duality $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ but then $\sum u_{i}+\sum v_{j}=0$, which means $u_{i},v_{j}=0$ as needed
-- Other direction: assuming $u_{i},v_{j}=0$ then $\mathbf{c}^\top\mathbf{x}=\mathbf{p}^\top\mathbf{b}$ and by corollary 3 of weak duality that means $\mathbf{x},\mathbf{p}$ are optimal
-
-
