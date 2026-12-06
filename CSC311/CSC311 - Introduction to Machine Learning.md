@@ -905,11 +905,74 @@ $$
 - For values $\geq 0.5$ we select $c=1$, otherwise $c=0$
 - The **decision boundary** is the value(s) of $x$ where the two terms in the denominator are equal, ie. where the two Gaussians (weighted by the class prior) give equal probabilities (in the binary univariate case the decision boundary is a point, since we have a single feature)
 ## <u>Multivariate GDA</u>
-
 - Deriving single variable Gaussian MLEs, yes
 - Dw about derivation of multivariate Gaussian parameter MLEs, put formulas on aid sheet
 - Convert between eigenvector coordinate system 
 - Study the missing values project proposal question
+# <u>9: Unsupervised Learning</u>
+## <u>K-Means</u>
+**K-Means:** aims to divide data into $K$ clusters (where $K$ is a hyperparameter), each with a centre called the **centroid** which is the average of the cluster's assigned points
+- Initially neither the groups nor centroids are known; the K-Means algorithm is:
+1. Initialize $K$ centroids randomly
+2. Assign each point to the cluster with the closest centroid
+3. Refit each centroid to be the average of its assigned points
+- This algorithm terminates when the centroids and assignments stop changing, ie. **convergence**
+
+
+Formally:
+- Assume data $\mathbf{x}^{(1)}, \mathbf{x}^{(2)}, \dots, \mathbf{x}^{(N)} \in \mathbb{R}^D$
+- $\mathbf{m}_k \in \mathbb{R}^D$ is the centroid of cluster $k = 1, \dots, K$
+- $\mathbf{r}^{(i)}\in \mathbb{R}^K$ is the one-hot vector denoting the cluster assignment of $\mathbf{x}^{(i)}$, where $r_{k}^{(i)}=1$ if assigned to the cluster $k$ and $0$ for all other values of $k$
+- $\mathcal{E}(\{\mathbf{m}_k\}, \{\mathbf{r}^{(i)}\}) = \sum_{i=1}^N \sum_{k=1}^K r_k^{(i)} \, \| \mathbf{m}_k - \mathbf{x}^{(i)} \|^2$ is the cost function measuring the total Euclidian distance of all points from their respective centroids
+	- Note that minimizing this $\mathcal{E}$ is equivalent to minimizing each point's distance individually (the outer summation), and that each inner summation ends up with only one nonzero term
+	- Using squared distance makes the function differentiable and smooth with respect to each $\mathbf{m}_{k}$ and increases sensitivity to outliers
+- K-Means aims to find the sets of $\{\mathbf{m}_k\}, \{\mathbf{r}^{(i)}\}$ which minimize the cost
+
+Brute-force minimizing this $\mathcal{E}$ is infeasible since there are $K^N$ assignments to check, but we also cannot do gradient descent since $\mathcal{E}$ is not differentiable with respect to $\mathbf{r}^{(i)}$ since its discrete
+
+Instead we do **block coordinate descent**; keep one block (ie. variable type; in this case assignments and centroids) fixed and minimize the cost with respect to the other
+1. Recall that we initialize random centroids first
+2. Then for the assignment step we hold the **centroids fixed** and allow $\mathbf{r}^{(i)}$ to vary; we can represent assignment as $r_{k}^{(i)}=1$ if $k=\arg\min_{j}||\mathbf{m}_{j}-\mathbf{x}^{(i)}||^2$ (ie. the cluster $j$ is closest)
+	- Then the inner summation for a point $\mathbf{x}^{(i)}$ is $\sum_{k=1}^{K} r_k^{(i)}\|\mathbf{m}_k-\mathbf{x}^{(i)}\|^2=\|\mathbf{m}_j-\mathbf{x}^{(i)}\|^2$ and thus is minimized by finding the **closest cluster** $j$; $\min_{j\in\{1,\dots,K\}}\ \|\mathbf{m}_j-\mathbf{x}^{(i)}\|^2$
+	- Repeating this for each point individually (outer loop over all $i$) then minimizes $\mathcal{E}$ for the **given fixed centroids**
+3. During the refitting step we hold the **assignments fixed** and update centroids to the mean of their assigned points; $\mathbf{m}_k = \frac{\sum_{i=1}^N r_k^{(i)} \mathbf{x}^{(i)}}{\sum_{i=1}^N r_k^{(i)}}$
+	- Take the gradient with respect to **one centroid** $\mathbf{m}_{j}$ meaning the only nonzero contributions to the cost come when $k=j$ giving $r^{(i)}_{k}=1=r^{(i)}_{j}$:
+$$
+\begin{aligned}
+\nabla_{\mathbf{m}_{j}}\mathcal{E}=\nabla_{\mathbf{m}_j} \sum_{i=1}^N \sum_{k=1}^K r_k^{(i)} \| \mathbf{m}_k - \mathbf{x}^{(i)} \|^2
+& = \sum_{i=1}^N \sum_{k=1}^K r_k^{(i)} \nabla_{\mathbf{m}_j} \| \mathbf{m}_k - \mathbf{x}^{(i)} \|^2 \\
+& =\sum_{i=1}^N r_j^{(i)} \nabla_{\mathbf{m}_j} \| \mathbf{m}_j - \mathbf{x}^{(i)} \|^2 \\
+& =2\sum_{i=1}^N r_j^{(i)} \left(\mathbf{m}_j - \mathbf{x}^{(i)}\right)
+\end{aligned}
+$$
+	- Setting this gradient to $\mathbf{0}$ we find the $\mathbf{m}_j$ that minimizes the sum squared distances of its assigned points to it:
+$$
+\begin{align} 
+2\sum_{i=1}^N r_j^{(i)} \left(\mathbf{m}_j - \mathbf{x}^{(i)}\right) &= \mathbf{0} \\
+\mathbf{m}_j &= \frac{\sum_{i=1}^N r_j^{(i)} \mathbf{x}^{(i)}}{\sum_{i=1}^N r_j^{(i)}}
+\end{align}
+$$
+	- Which yields the mean of the assigned points to the centroid as needed; repeating this step over all $k\in \{0,\dots,K \}$ minimizes $\mathcal{E}$ for the **given fixed assignments**
+	- The cost function is convex in $\mathbf{m}_{k}$; thus the point where the gradient is zero is a minimum
+	- Note this refitting does not use the previous centroids; unlike gradient descent, refitting moves each centroid straight to the mean of its assigned points in one step
+
+
+**Convergence:** for K-Means is achieved when **assignments stop changing** after refitting centroids
+- K-Means is **guaranteed to converge**
+	- The assignment step minimizes cost by definition since it assigns to the closest centroid, ie. each new distance is $\|\mathbf{m}_{{j}^{(i)}} - \mathbf{x}^{(i)} \|^2 \le \| \mathbf{m}_{k^{(i)}} - \mathbf{x}^{(i)} \|^2$
+		- Furthermore, if we **tie-break** by keeping points in their current cluster, then for any $\mathbf{x}^{(i)}$ which changes cluster we have strictly $\|\mathbf{m}_{{j}^{(i)}} - \mathbf{x}^{(i)} \|^2 < \| \mathbf{m}_{k^{(i)}} - \mathbf{x}^{(i)} \|^2$
+	- The refitting step minimizes the cost of each cluster as shown in gradient-related derivation which, ie. by swapping summations $\mathcal{E}(\{\mathbf{m}_k\}, \{\mathbf{r}^{(i)}\}) = \sum_{k=1}^K \sum_{i=1}^N r_k^{(i)} \, \| \mathbf{m}_k - \mathbf{x}^{(i)} \|^2$
+		- If the centroid already happened to be the mean, then the cost for the cluster will remain the same
+	- The number of possible assignments is finite $K^N$, then by above deductions: 
+		- For a given assignment, the next assignment will always reduce cost, or keep it equal if no assignments change in which case K-Means terminates by definition
+		- For a given set of centroids, the refitted centroids will always reduce cost, or keep it equal for any centroid which already happens to be mean of its cluster points
+		- Thus the cost never increases, ie. $\mathcal{E}_{\text{prev}}\leq\mathcal{E}_{\text{next}}$ and strictly decreases if assignments change; and if assignments don't change then K-Means terminates by definition
+- While K-Means is guaranteed to converge, it is **not guaranteed to converge to a global minimum**; the cost function in general is not convex thus any specific run of K-Means usually converges to a **local minimum**  
+	- K-Means is fully dependent on choice of initial centroids, so to improve results several runs of K-Means with different initial centroids are often used
+## <u>Gaussian Mixture Models</u>
+K-means implicitly assumes that each cluster is roughly spherical, with its points spread out equally in all directions; as a result K-means struggles to find clusters that are not spherical
+
+
 # <u>10: Dimensionality Reduction</u>
 ## <u>Principal Component Analysis</u>
 **Dimensionality Reduction:** reducing the number of dimensions of data to help visualize, extract meaningful patterns or features, and compress data with **minimal information loss**
