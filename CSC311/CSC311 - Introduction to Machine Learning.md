@@ -970,9 +970,90 @@ $$
 - While K-Means is guaranteed to converge, it is **not guaranteed to converge to a global minimum**; the cost function in general is not convex thus any specific run of K-Means usually converges to a **local minimum**  
 	- K-Means is fully dependent on choice of initial centroids, so to improve results several runs of K-Means with different initial centroids are often used
 ## <u>Gaussian Mixture Models</u>
-K-means implicitly assumes that each cluster is roughly spherical, with its points spread out equally in all directions; as a result K-means struggles to find clusters that are not spherical
+**Soft K-Means:** the responsibility vector $\mathbf{r}^{(i)}\in \mathbb{R}^K$ is denotes the **percentage cluster responsibility** of $\mathbf{x}^{(i)}$, where $\sum_{k=1}^Kr_{k}^{(i)}=1$ instead of being a one-hot vector
+- Thus the algorithm similar to K-Means everywhere except assignment, where the responsibilities for each point $i$ are now updated for all clusters by:
+$$
+\begin{aligned}
+& r_k^{(i)} = \frac{\exp\left(-\beta \| \mathbf{m}_k - \mathbf{x}^{(i)} \|^2\right)}{\sum_{j=1}^K \exp\left(-\beta \| \mathbf{m}_j - \mathbf{x}^{(i)} \|^2\right)}
+\end{aligned}
+$$
+- Notice this is the **softmax function**, where the scores are the negative squared Euclidean distances from each centroid
+	- The hyperparameter $\beta$ determines the softness; higher $\beta$ makes closer clusters' scores dominate ($\beta\to \infty$ becomes K-Means), while lower $\beta$ spreads responsibility more evenly
+- Soft K-Means is still unsupervised (no labels) so its difficult to determine an appropriate $\beta$
+	- Also, clusters of different shapes and sizes are still not accounted for
+		- Ex. a point halfway between a larger and smaller cluster is more likely to come from the larger cluster, but Soft K-Means looks only at distances, so it gives the point the same responsibility for both clusters
+		- Similarly, if a cluster is stretched out in one direction, Soft K-Means still measures distance the same way in every direction
 
 
+**Gaussian Mixture Models:** GMMs are generative models that assume data was generated from a collection of Gaussians in the data space; natural for data close around means and sparse farther out
+- GMMs generate data points as follows:
+	1. Choose the cluster $z^{(i)}$ where cluster $k$ is chosen with probability of the **mixing coefficient** $\pi_{k}$, where $\boldsymbol\pi$ is the vector of all $\pi_{k}$:
+$$
+\begin{aligned}
+& z^{(i)} \sim \text{Categorical}(\boldsymbol\pi) \\
+& \sum_{k=1}^K \pi_k = 1,\quad \forall k,\pi_k\geq 0 
+\end{aligned}
+$$
+	2. Sample the point $\mathbf{x}^{(i)}$ from the Gaussian of the chosen cluster $z^{(i)}=k$ by ${\bf x}^{(i)} \sim \mathcal{N}(\boldsymbol\mu_{z^{(i)}}, \boldsymbol\Sigma_{z^{(i)}})$, from which we can also deduce probabilities:
+$$
+\begin{align}
+p({\bf x} \mid z^{(i)}=k)=p({\bf x} \mid \pi_k) &= \mathcal{N}({\bf x} \,;\, \boldsymbol\mu_k, \boldsymbol\Sigma_k)\text{, then} \\
+p(\mathbf{x}) &=\sum_{k=1}^K \pi_k \cdot \mathcal{N}({\bf x} \,;\, \boldsymbol\mu_k, \boldsymbol\Sigma_k)
+\end{align}
+$$
+- The mixing coefficient $\pi_{k}$ is the **prior probability** that a point comes from cluster with centroid $k$; thus clusters with more points have larger mixing coefficients (K-Means did not handle this!)
+- The $\boldsymbol\mu_{k}$ is the mean point of the chosen centroid's cluster
+- The covariance matrix $\boldsymbol\Sigma_{k}$ describes the shape and spread of the cluster, allowing GMM to handle clusters that are not perfectly circular (which K-Means could not!)
+- Then $p(\mathbf{x}\mid\pi_{k})$ is the **conditional** probability of observing $\mathbf{x}$ given the cluster $k$, and $p(\mathbf{x})$ is the **marginal** probability of observing $\mathbf{x}$ in the entire data set overall
+
+Consider that the cluster assignment $z^{(i)}$ of each point is a **latent variable** (never actually observed in the data), since we see only the point $\mathbf{x}^{(i)}$ but **not** the Gaussian that generated it
+- Thus we cannot determine the distribution of $z^{(i)}$ because we do not know $\boldsymbol\pi$; we are forced to consider the contribution of each Gaussian to the probability of every data point through the previously stated marginal distribution 
+- Then we can attempt the log-likelihood method of determining parameters:
+$$
+\begin{aligned}
+p({\bf x}^{(1)}, {\bf x}^{(2)}, \dots, {\bf x}^{(N)}) & = \prod_{i=1}^{N} p({\bf x}^{(i)}) \\
+& = \prod_{i=1}^{N}\sum_{k=1}^K \pi_k \, \mathcal{N}({\bf x}^{(i)} \,;\, \boldsymbol\mu_k,\boldsymbol\Sigma_k) \\
+\log p({\bf x}^{(1)}, {\bf x}^{(2)}, \dots, {\bf x}^{(N)}) &= \sum_{i=1}^N \log \left( \sum_{k=1}^K \pi_k \, \mathcal{N}({\bf x}^{(i)} \,;\, \boldsymbol\mu_k,\boldsymbol\Sigma_k)\right)
+\end{aligned}
+$$
+- However, we find that the gradient is difficult to determine because:
+	- The function is non-convex (due to permutation symmetry)
+	- We need to enforce a non-negativity constraint on $\pi_{k}$
+	- We need the covariance matrices $\Sigma_{k}$ to be positive semi-definite, and derivatives with respect to $\Sigma_{k}$ are computationally expensive and complicated
+
+
+If cluster assignments were **not latent** (ie. were known), then we could use MLE techniques exactly as in GDA to determine the remaining parameters
+- With parameters known, we could compute the probability that each point came from each cluster using Bayes’ Rule, as we did for inference in GDA
+$$
+\begin{aligned}
+& P(z=k \mid {\bf x}) = \frac{P(z=k) \, p({\bf x} \mid z=k)}{\sum_{\ell=1}^K P(z=\ell) \, p({\bf x} \mid z=\ell)} \quad \text{for } k = 1, \dots, K
+\end{aligned}
+$$
+- Then instead of picking the most likely cluster for each point, we use these **probabilities as soft responsibilities**, as we did for Soft K-Means
+- So if pick initial parameters, we can start the process of optimization
+
+**Expectation Maximization:** the EM algorithm takes the expectation of the latent cluster assignments, fixes the parameter values $\theta$ and produces new responsibilities $\mathbf{r}^{(i)}$ for each data point
+1. Initialize the parameters $\theta=\{ \boldsymbol{\mu},\boldsymbol{\Sigma} \}$
+	- This can be done randomly, evenly throughout the data space, or the responsibilities can be initialized first
+2. The expectation step, where we hold $\theta$ fixed and update the responsibilities: 
+$$
+\begin{aligned}
+r_k^{(i)} & = P(z^{(i)}=k \mid {\bf x}^{(i)} \,;\, \theta) \quad \text{for } k = 1, \dots, K \\[0.5em]
+& = \frac{P(z^{(i)}=k) \cdot p({\bf x}^{(i)} \mid z^{(i)}=k)}{\sum_{\ell=1}^K P(z^{(i)}=\ell) \cdot p({\bf x}^{(i)} \mid z^{(i)}=\ell)} \\[0.5em]
+& = \frac{\pi_k \cdot \mathcal{N}({\bf x}^{(i)} \,;\, \boldsymbol\mu_k,\boldsymbol\Sigma_k)}{\sum_{\ell=1}^K \pi_\ell \cdot \mathcal{N}({\bf x}^{(i)} \,;\, \boldsymbol\mu_\ell,\boldsymbol\Sigma_\ell)}
+\end{aligned}
+$$
+	- Thus in a GMM, the responsibility is the probability that point $\mathbf{x}^{(i)}$ was generated by Gaussian $k$, given the point and the current parameters
+3. The maximization step, where fix the responsibilities for each data point and optimize the parameters $\theta=\{ \boldsymbol{\mu},\boldsymbol{\Sigma} \}$ to maximize the data likelihood:
+$$
+\begin{aligned}
+\pi_k & = \frac{1}{N} \sum_{i=1}^N r_k^{(i)} \\[0.5em]
+\boldsymbol\mu_k & = \frac{\sum_{i=1}^N r_k^{(i)}\cdot {\bf x}^{(i)}}{\sum_{i=1}^N r_k^{(i)}} \\[0.5em]
+\boldsymbol\Sigma_k & = \frac{1}{\sum_{i=1}^N r_k^{(i)}} \sum_{i=1}^N r_k^{(i)} ({\bf x}^{(i)} -\boldsymbol\mu_k)({\bf x}^{(i)} -\boldsymbol\mu_k)^\top
+\end{aligned}
+$$
+4. Loop until convergence, now defined as all responsibilities for all Gaussians changing by less than some small $\epsilon$
+	- The parallels with K-Means are clear, notably here we are **maximizing log-likelihood** rather than minimizing a cost function
 # <u>10: Dimensionality Reduction</u>
 ## <u>Principal Component Analysis</u>
 **Dimensionality Reduction:** reducing the number of dimensions of data to help visualize, extract meaningful patterns or features, and compress data with **minimal information loss**
