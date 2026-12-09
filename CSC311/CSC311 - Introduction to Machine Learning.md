@@ -886,29 +886,109 @@ One large drawback to this model
 If we want a generative classifier and assume that each class-conditional distribution is a Gaussian, then we obtain a **Gaussian Discriminant Analysis** model
 - Essentially, we fit a Gaussian per class from data (e.g. by maximum likelihood) then use Bayes’ Theorem to classify new points (e.g. pick the class with highest probability)
 
-As before we assume data $\mathcal{D}=\{ (x^{(1)}, c^{(1)}), (x^{(2)}, c^{(2)}), \dots, (x^{(N)}, c^{(N)}) \}$ where each $x$ is **iid** from some Gaussian with **sample mean** $\mu$ and **sample variance** $\sigma^2$, and the class $c$ is **binary**, then by doing the standard likelihood and log-likelihood derivations of MLEs we get:
-- $\mu_{\text{MLE}}=\mu$
-- $\sigma^2_{\text{MLE}}=\sigma^2$
+First, consider MLE derivations for a single univariate Gaussian in general:
+- Then as before the likelihood is:
+$$
+\begin{aligned}
+L(\mu, \sigma^2) &= \prod_{i=1}^N \mathcal{N}(x^{(i)} \,;\, \mu, \sigma^2) \\
+& = \prod_{i=1}^N \frac{1}{\sqrt{2\pi}\,\sigma}\exp\left(-\frac{(x^{(i)}-\mu)^2}{2\sigma^2}\right)
+\end{aligned}
+$$
+- And the log-likelihood:
+$$
+\begin{aligned}
+\ell(\mu, \sigma^2) &= \log L(\mu, \sigma^2) \\
+& = \sum_{i=1}^N \left[ -\frac{1}{2}\log(2\pi) - \log \sigma - \frac{(x^{(i)}-\mu)^2}{2\sigma^2} \right] \\
+& = -\frac{N}{2}\log(2\pi) - N\log\sigma - \frac{1}{2\sigma^2}\sum_{i=1}^N (x^{(i)}-\mu)^2
+\end{aligned}
+$$
+- We take the partial derivatives of the log-likelihood with respect to $\mu$ and $\sigma$ and set each to $0$ to maximize it, and thus determine the MLEs:
+	- $\mu_{\text{MLE}}=\frac{1}{N}\sum_{i=1}^N x^{(i)}$ which is just the sample mean
+	- $\sigma^2_{\textrm{MLE}} = \frac{1}{N}\sum_{i=1}^N (x^{(i)} - \mu_{\textrm{MLE}})^2$ which is just the sample variance
 
-A GDA model is a generative model of the joint distribution of the feature and the class, ie. $p(x, c) = p(x \mid c)\cdot p(c)$
-- The Gaussian part of GDA means that we assume that given the class, the feature is drawn from a Gaussian distribution, so for each class $k\in{0,1}$ we have $p(x \mid c = k) = \mathcal{N}(x \,;\, \mu_k, \sigma_k^2)$ where $\mathcal{N}$ is the PDF of the Gaussian conditional distribution with class-specific mean and variance $\mu_k, \sigma_k^2$
-- As before, inference uses Bayes' to determine $p(c \mid x)$
+
+Now we assume data $\mathcal{D}=\{ (x^{(1)}, c^{(1)}), (x^{(2)}, c^{(2)}), \dots, (x^{(N)}, c^{(N)}) \}$ where each $x$ is **iid** from some Gaussian with **sample mean** $\mu$ and **sample variance** $\sigma^2$, and the class $c$ is **binary**
+- A binary **univariate** GDA model is a generative model of the joint distribution of **one continuous feature** and the binary class, ie. $p(x, c) = p(x \mid c)\cdot p(c)$
+- The Gaussian part of GDA means that we assume that given the class, the feature is drawn from a Gaussian distribution
+	- Thus for each class $k\in\{0,1\}$ we have $p(x \mid c = k) = \mathcal{N}(x \,;\, \mu_k, \sigma_k^2)$ where $\mathcal{N}$ is the PDF of the Gaussian conditional distribution with class-specific mean and variance $\mu_k, \sigma_k^2$
+- As before, inference uses Bayes' to determine $p(c=k \mid x)$
 
 For learning this binary univariate GDA, we have $5$ parameters; $\theta$ for the class distribution, and $\mu_0, \sigma_0^2$ and $\mu_1, \sigma_k^1$
-- Once we have determined these parameters, we can overlay the two Gaussian distributions on one plane with $x$ on the $x$-axis and the $y$-axis as the PDF value; then we select the higher PDF at each value to be the prediction
+- Unlike the MLE derivations above, we now have $5$ parameters to fit, so:
+$$
+\begin{aligned}
+ L = p(\mathcal{D}) & = \prod_{i=1}^N p(x^{(i)}, c^{(i)}) \\
+& = \prod_{i=1}^N p(x^{(i)} \mid c^{(i)})\,p(c^{(i)})
+\end{aligned}
+$$
+- And the log-likelihood:
+$$
+\begin{aligned}
+& \ell = \sum_{i : c^{(i)}=0} \log \mathcal{N}(x^{(i)} \,;\, \mu_0, \sigma_0^2) + N_0 \log(1-\theta)+\sum_{i : c^{(i)}=1} \log \mathcal{N}(x^{(i)} \,;\, \mu_1, \sigma_1^2) + N_1 \log \theta
+\end{aligned}
+$$
+- From which:
+	- $\theta_{\textrm{MLE}} = \frac{N_1}{N}$ which is just the proportion of the positive class
+	- $\mu_{0}=\frac{1}{N_{0}}\sum_{i:c^{(i)}=0}^N x^{(i)}$ and $\mu_{1}=\frac{1}{N_{1}}\sum_{i:c^{(i)}=1}^N x^{(i)}$ which are just the respective sample means
+	- $\sigma^2_{0} = \frac{1}{N_{0}}\sum_{i:c^{(i)}=0}^N (x^{(i)} - \mu_{0})^2$ and $\sigma^2_{1} = \frac{1}{N_{1}}\sum_{i:c^{(i)}=1}^N (x^{(i)} - \mu_{1})^2$ which are just the respective sample variances
 - For inference we calculate:
 $$
 \begin{aligned}
-& p(c=1 \mid x) = \frac{p(x \mid c=1)\,p(c=1)}{p(x \mid c=0)\,p(c=0) + p(x \mid c=1)\,p(c=1)}\propto p(x \mid c=1)\,p(c=1)
+& p(c=1 \mid x) = \frac{p(x \mid c=1)\cdot p(c=1)}{p(x \mid c=0)\cdot p(c=0) + p(x \mid c=1)\cdot p(c=1)}\propto p(x \mid c=1)\cdot p(c=1)
 \end{aligned}
 $$
-- For values $\geq 0.5$ we select $c=1$, otherwise $c=0$
-- The **decision boundary** is the value(s) of $x$ where the two terms in the denominator are equal, ie. where the two Gaussians (weighted by the class prior) give equal probabilities (in the binary univariate case the decision boundary is a point, since we have a single feature)
-## <u>Multivariate GDA</u>
-- Deriving single variable Gaussian MLEs, yes
-- Dw about derivation of multivariate Gaussian parameter MLEs, put formulas on aid sheet
+- For values $p(c=1 \mid x)\geq 0.5$ we select $c=1$, otherwise $c=0$ (easier still, we select the class with the larger numerator)
+- The **decision boundary** is the set of $x$ where the two terms $p(c=0 \mid x)=p(c=1 \mid x)$; equivalently $p(x \mid c=0)\cdotp(c=0)=p(x \mid c=1)\cdotp(c=1)$
+## <u>The Multivariate Gaussian Distribution</u>
+A
+
+
+
 - Convert between eigenvector coordinate system 
-- Study the missing values project proposal question
+- Study the missing values project proposal question 
+## <u>Multivariate GDA</u>
+We extend GDA to multidimensional data, ie. assume $\mathbf{x}\in \mathbb{R}^D$ from class $c=k$ is drawn from a multivariate Gaussian with mean $\boldsymbol\mu_{k}$ and covariance matrix between components $\boldsymbol\Sigma_{k}$
+- For feature dimension $D$ and number of classes $K$, to determine all parameters we need:
+	- $D$ scalars for each of $K$ means $\boldsymbol\mu_{k}$
+	- $\frac{D(D+1)}{2}$ scalars per $\boldsymbol\Sigma_{k}$ (covariance matrices are symmetrical)
+	- $K-1$ scalars for the Bernoulli (for $K=2$) or **Categorical** ($K>2$) priors where $p(c=k)=\theta_{k}$ and $\sum_{k=0}^{k=K-1}\theta_{k}=1$  
+	- For a total of $K(D+\frac{D(D+1)}{2})+K-1$ scalars for all parameters, which s**cales quadratically** with $D$ assuming constant $K$
+- Multivariate GDA has many more learnable parameters than a univariate GDA due to the covariance matrices; this increase in parameter capacity can make the model prone to overfitting
+	- To reduce the number of parameters the covariance matrix can be restricted to be diagonal for **Gaussian Naive Bayes**, or shared across classes, but this of course changes the model
+
+A binary **multivariate** GDA model is a generative model of the joint distribution of **one continuous multidimensional feature** and the binary class, ie. $p(\mathbf{x}, c) = p(\mathbf{x} \mid c)\cdot p(c)$
+- Now for each class $k\in\{0,1\}$ we have $p(\mathbf{x} \mid c = k) = \mathcal{N}(\mathbf{x} \,;\, \boldsymbol\mu_k, \boldsymbol\Sigma_k)$ where $\mathcal{N}$ is the PDF of the Gaussian conditional distribution with class-specific mean and covariances $\boldsymbol\mu_k, \boldsymbol\Sigma_k$
+- We will not derive multivariate MLEs, but the log-likelihood maximization method yields:
+$$
+\begin{align}
+\hat{\theta} &= \frac{N_1}{N} \\
+\hat{\boldsymbol{\mu}}_k &= \frac{1}{N_k}\sum_{i : c^{(i)}=k} \mathbf{x}^{(i)}
+= \frac{\sum_{i=1}^N r_k^{(i)} \mathbf{x}^{(i)}}{\sum_{i=1}^N r_k^{(i)}} \\
+\hat{\boldsymbol{\Sigma}}_k &= \frac{1}{N_k}\sum_{i : c^{(i)}=k} (\mathbf{x}^{(i)} - \hat{\boldsymbol{\mu}}_k)(\mathbf{x}^{(i)} - \hat{\boldsymbol{\mu}}_k)^\top
+\end{align}
+$$
+- As before, inference uses Bayes':
+$$
+p(c \mid \mathbf{x}) = \frac{p(\mathbf{x} \mid c)\,p(c)}{\sum_{c'} p(\mathbf{x} \mid c')\,p(c')}
+$$
+- It is convenient to use a **log-posterior** here, and predict the larger result:
+$$
+\log p(c=k \mid \mathbf{x}) \propto -\frac{1}{2}\log|\boldsymbol{\Sigma}_k| - \frac{1}{2}(\mathbf{x} - \boldsymbol{\mu}_k)^\top \boldsymbol{\Sigma}_k^{-1}(\mathbf{x} - \boldsymbol{\mu}_k) + \log p(c=k)
+$$
+- The **decision boundary** is the set of $\mathbf{x}$ where the two terms $p(\mathbf{x} \mid c=0)=p(\mathbf{x} \mid c=1)$; equivalently $p(\mathbf{x} \mid c=0)\cdotp(c=0)=p(\mathbf{x} \mid c=1)\cdotp(c=1)$
+	- For the latter form, we can re-express using the log-posteriors and get:
+$$
+(\mathbf{x} - \boldsymbol{\mu}_0)^\top \boldsymbol{\Sigma}_0^{-1}(\mathbf{x} - \boldsymbol{\mu}_0)
+= (\mathbf{x} - \boldsymbol{\mu}_1)^\top \boldsymbol{\Sigma}_1^{-1}(\mathbf{x} - \boldsymbol{\mu}_1) + \text{const}
+$$
+	- The resulting decision boundary is quadratic in $\bf{x}$
+
+
+Simplifications to reduce the number of parameters to learn:
+- **Linear Discriminant Analysis:** LDA is a special case of GDA in which all classes **share the same covariance matrix**; the resulting decision boundary is a hyperplane (linear in $\mathbf{x}$)
+- **Gaussian Naive Bayes:** GNB is GDA with a **diagonal covariance matrices** for each class, ie. the non-diagonal entires are zeroed; the resulting decision boundary is a quadratic curve but is **axis-aligned** in $\mathbf{x}$
+- **Isotropic GDA:** is GDA with a single scalar variance per class, equal in all directions, ie. each class is modelled by a perfectly spherical Gaussian
+	- The MLE scalar variance for class is the average of the per-feature sample variances $\hat{\sigma}_k^2 = \frac{1}{D}\sum_{j=1}^D \hat{\sigma}_{kj}^2$
 # <u>9: Unsupervised Learning</u>
 ## <u>K-Means</u>
 **K-Means:** aims to divide data into $K$ clusters (where $K$ is a hyperparameter), each with a centre called the **centroid** which is the average of the cluster's assigned points
