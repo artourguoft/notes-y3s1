@@ -886,7 +886,7 @@ One large drawback to this model
 If we want a generative classifier and assume that each class-conditional distribution is a Gaussian, then we obtain a **Gaussian Discriminant Analysis** model
 - Essentially, we fit a Gaussian per class from data (e.g. by maximum likelihood) then use Bayes’ Theorem to classify new points (e.g. pick the class with highest probability)
 
-First, consider MLE derivations for a single univariate Gaussian in general:
+First, consider MLE derivations for a single univariate Gaussian in general (not a GDA yet):
 - Then as before the likelihood is:
 $$
 \begin{aligned}
@@ -940,12 +940,31 @@ $$
 - For values $p(c=1 \mid x)\geq 0.5$ we select $c=1$, otherwise $c=0$ (easier still, we select the class with the larger numerator)
 - The **decision boundary** is the set of $x$ where the two terms $p(c=0 \mid x)=p(c=1 \mid x)$; equivalently $p(x \mid c=0)\cdotp(c=0)=p(x \mid c=1)\cdotp(c=1)$
 ## <u>The Multivariate Gaussian Distribution</u>
-A
+For feature dimension $D$, to determine all parameters we need:
+- $D$ scalars for $\boldsymbol\mu$
+- $\frac{D(D+1)}{2}$ for $\boldsymbol\Sigma$ (covariance matrices are symmetric)
+- For a total of $D+\frac{D(D+1)}{2}$ scalars for all parameters, which **scales quadratically** with $D$
+
+Properties of the covariance matrix parameter:
+- **Symmetric:** a matrix $\boldsymbol\Sigma$ is symmetric if for all $j,\ell$ we have $\sigma_{j\ell}=\sigma_{\ell j}$, from which $\boldsymbol\Sigma=\boldsymbol\Sigma^\top$
+- **Positive Semi-Definite:** a matrix $\boldsymbol\Sigma$ is PSD if for all $\mathbf{v}$ we have $\mathbf{v}^\top\boldsymbol\Sigma \mathbf{v}\geq 0$, meaning all its eigenvalues are non-negative; then geometrically $\boldsymbol\Sigma$ never reverses the direction of a vector
+Solving for maximum log-likelihood gives MLEs:
+- ${\boldsymbol{\mu}}_{\textrm{MLE}} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{x}^{(i)}$
+- ${\boldsymbol{\Sigma}}_{\textrm{MLE}} = \frac{1}{N} \sum_{i=1}^{N} (\mathbf{x}^{(i)} - {\boldsymbol{\mu}})(\mathbf{x}^{(i)} - {\boldsymbol{\mu}})^\top$
 
 
+**Quadratic Form:** a scalar-valued expression of the form $\mathbf{x}^\top\mathbf{A}\mathbf{x}$, where $\mathbf{A}$ is a symmetric matrix
+- The **principal axes** of an ellipse are its axes of symmetry; these are the directions along which the ellipse is widest and narrowest and each such direction is a **principal direction**
+	- It turns out the **eigenvectors** of $\boldsymbol\Sigma$ are its principal directions and the corresponding **eigenvalues** describe the spread along those directions
+**Eigens:** the eigenvector of a square matrix $\mathbf{A}$ is a nonzero vector $\mathbf{q}$ satisfying $\mathbf{A}\mathbf{q}=\lambda \mathbf{q}$ for the scalar eigenvalue $\lambda$
+- Note since $\boldsymbol\Sigma=\boldsymbol\Sigma^\top$ they have the same eigenvectors but reciprocal eigenvalues
+**Change of Basis:** expresses the same vector in a different coordinate system; if $\mathbf{Q}$ is an orthogonal matrix **whose columns form a new basis**, then $\hat{\mathbf{x}}=\mathbf{Q}^\top\mathbf{x}$ is the conversion to the new system
+- **Orthogonal:** $\mathbf{Q}^\top\mathbf{Q}=\mathbf{I}$
+- Since this is a rotation, lengths and angles are preserved and thus we can recover the original coordinates by $\mathbf{x}=\mathbf{Q}\hat{\mathbf{x}}$
 
-- Convert between eigenvector coordinate system 
-- Study the missing values project proposal question 
+**Spectral Theorem:** any real symmetric matrix $\boldsymbol\Sigma$ can be decomposed as $\boldsymbol{\Sigma} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^\top$
+- $\mathbf{Q}$ is an orthogonal matrix whose columns are the eigenvectors of $\boldsymbol\Sigma$
+- $\boldsymbol\Lambda=\text{diag}(\lambda_{1},\dots,\lambda_{D})$ contains the corresponding eigenvalues on its diagonal 
 ## <u>Multivariate GDA</u>
 We extend GDA to multidimensional data, ie. assume $\mathbf{x}\in \mathbb{R}^D$ from class $c=k$ is drawn from a multivariate Gaussian with mean $\boldsymbol\mu_{k}$ and covariance matrix between components $\boldsymbol\Sigma_{k}$
 - For feature dimension $D$ and number of classes $K$, to determine all parameters we need:
@@ -1194,5 +1213,3 @@ The PCA algorithm given $N$ data points $\mathbf{x}^{(1)}, \mathbf{x}^{(2)}, \do
 - This provides a way to choose $K$; for example, we can pick the smallest $K$ whose principal components explain at least $95\%$ of the variance
 - A more involved approach is to reconstruct the original data points using the representations, undo the mean shift, and compute the average reconstruction error
 	- However, the two approaches measure the same thing from opposite sides as aforementioned; it turns out the average reconstruction error is simply the remaining unexplained variance $\lambda_{K+1}+\lambda_{K+2}+\dots+\lambda_{D}$
-
-
