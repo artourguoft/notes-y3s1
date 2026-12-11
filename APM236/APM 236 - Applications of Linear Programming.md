@@ -337,7 +337,7 @@ Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial
 Note:
 - The objective $\mathbf{p}^\top\mathbf{b}=\mathbf{b}^\top\mathbf{p}$ the latter of which may be more intuitive since the new variables in the dual are $\mathbf{p}$ and $\mathbf{b}$ is effectively the new cost
 - The number of variables / single variable constraints in the dual is the number of rows in the primal matrix $\mathbf{A}$
-- If single variable constraints in the primal the same sign (ie. one of the named forms) in the primal, then:
+- If single variable constraints in the primal are all the same sign (ie. one of the named forms) then:
 	- $\mathbf{x}\geq \mathbf{0}\to \mathbf{A}^\top\mathbf{p}\leq \mathbf{c}$
 	- $\mathbf{x}\leq \mathbf{0}\to \mathbf{A}^\top\mathbf{p}\geq \mathbf{c}$
 	- $\mathbf{x}\text{ free}\to \mathbf{A}^\top\mathbf{p}= \mathbf{c}$
@@ -345,7 +345,7 @@ Note:
 
 
 **Weak Duality:** for any feasible $\mathbf{x}$ to a primal problem and feasible $\mathbf{p}$ to its dual problem; $\mathbf{p}^\top\mathbf{b}\leq \mathbf{c}^\top\mathbf{x}$
-- Proof:xs
+- Proof:
 	- ==A==
 - **Corollary 1:** if both objective functions attain finite optima, then $\max(\mathbf{p}^\top\mathbf{b})\leq \min(\mathbf{c}^\top\mathbf{x})$
 - **Corollary 2:** 
@@ -371,8 +371,3 @@ Proof:
 
 Application:
 - ==A==
-
-
-
-==For n variables and m independent equality constraints, Dimension=n−m provided the constraints are consistent and the nonnegativity constraints do not reduce the dimension further.
-So, one equality in three variables gives a plane; two give a line; and three independent equalities give a point (before accounting for nonnegativity restrictions).==

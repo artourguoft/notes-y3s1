@@ -964,7 +964,8 @@ Solving for maximum log-likelihood gives MLEs:
 
 **Spectral Theorem:** any real symmetric matrix $\boldsymbol\Sigma$ can be decomposed as $\boldsymbol{\Sigma} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^\top$
 - $\mathbf{Q}$ is an orthogonal matrix whose columns are the eigenvectors of $\boldsymbol\Sigma$
-- $\boldsymbol\Lambda=\text{diag}(\lambda_{1},\dots,\lambda_{D})$ contains the corresponding eigenvalues on its diagonal 
+- $\boldsymbol\Lambda=\text{diag}(\lambda_{1},\dots,\lambda_{D})$ contains the corresponding eigenvalues on its diagonal
+- Then the principal axes are vectors $\sqrt{ \lambda_{j} }\mathbf{q}_{j}$ for all columns of $\mathbf{Q}$ and diagonal of $\boldsymbol\Lambda$
 ## <u>Multivariate GDA</u>
 We extend GDA to multidimensional data, ie. assume $\mathbf{x}\in \mathbb{R}^D$ from class $c=k$ is drawn from a multivariate Gaussian with mean $\boldsymbol\mu_{k}$ and covariance matrix between components $\boldsymbol\Sigma_{k}$
 - For feature dimension $D$ and number of classes $K$, to determine all parameters we need:
