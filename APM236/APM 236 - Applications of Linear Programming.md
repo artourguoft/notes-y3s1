@@ -8,17 +8,17 @@ Let $\mathbf{a}$ be some **nonzero** vector in $\mathbb{R}^n$ representing the c
 		- In $\mathbb{R}^2$ a hyperplane is a **line** where with $a_{1},a_{2},s\in \mathbb{R}$ and $\mathbf{x}\in \mathbb{R}^2$, the line is $a_{1}x_{1}+a_{2}x_{2}=s$ or $\mathbf{a}^{\top}\mathbf{x}=s$
 			- For a **horizontal line**, $a_{1}=0$ since $x_{1}$ is the $x$-axis, and all points with $x_{2}=\frac{s}{a_{2}}$ are solutions
 			- For a **vertical line**, $a_{2}=0$ since $x_{2}$ is the $y$-axis, and all points with $x_{1}=\frac{s}{a_{1}}$ are solutions
-		- In $\mathbb{R}^3$ a hyperplane is a **plane** where with $a_{1},a_{2},a_{3},s\in \mathbb{R}$ and $\mathbf{x}\in \mathbb{R}^3$, the line is $a_{1}x_{1}+a_{2}x_{2}+a_{3}x_{3}=s$ or $\mathbf{a}^{\top}\mathbf{x}=s$ 
+		- In $\mathbb{R}^3$ a hyperplane is a **plane** where with $a_{1},a_{2},a_{3},s\in \mathbb{R}$ and $\mathbf{x}\in \mathbb{R}^3$, the plane is $a_{1}x_{1}+a_{2}x_{2}+a_{3}x_{3}=s$ or $\mathbf{a}^{\top}\mathbf{x}=s$ 
 			- For a **horizontal plane**, $a_{1},a_{2}=0$ since $x_{1},x_{2}$ are the $x$ and $y$ axes, and all points with $x_{3}=\frac{s}{a_{3}}$ are solutions
 - **Halfspace:** the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}\geq s\}$ defines a halfspace; the set of points $\mathbf{x}$ that satisfies the inequality being $\geq s$
-	- Note, this is a **closed halfspace**, the other half of which is the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}\leq s\}$
-	- We also define an **open halfspace** as the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}> s\}$, and the other half of which is $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}< s\}$
-	- The hyperplane is the boundary of its corresponding halfspaces; for closed halfspaces this boundary is also contained in the halfspace
+	- Note, this is a **closed halfspace**, the other half of which is the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}< s\}$
+	- We also define an **open halfspace** as the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}> s\}$, and the other half of which is $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}\leq s\}$
+	- The boundary of its corresponding halfspaces is a hyperplane; for closed halfspaces this boundary is also contained in the halfspace
 	- Note, halfspaces open in the **opposite direction** of $\mathbf{a}$
   
-We can also define a line by any **two distinct points** $\mathbf{x}_{1}\neq\mathbf{x}_{2}$ on the line, as the set $\{ \mathbf{x}\in \mathbb{R}^n :\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\text{ where }\lambda \in \mathbb{R}\}$
+We can also define a **line** by any two distinct points $\mathbf{x}_{1}\neq\mathbf{x}_{2}$ on the line, as the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{x}=\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\text{ where }\lambda \in \mathbb{R}\}$
 - Note $\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}=\mathbf{x}_{2}+\lambda(\mathbf{x}_{1}-\mathbf{x}_{2})$, so the whole line is all scalar multiples of the line segment connecting the two points
-- With a modification to the range of $\lambda$ above to $\{ \mathbf{x}\in \mathbb{R}^n :\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\text{ where }\lambda \in [0,1]\}$, we now have $\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}$ by definition being a weighted average of $\mathbf{x}_{1},\mathbf{x}_{2}$ and thus representing points along $\mathbf{x}_{2}-\mathbf{x}_{1}$ which is **only the line segment connecting** the two points
+- With a modification to the range of $\lambda$ above to $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{x}=\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\text{ where }\lambda \in [0,1]\}$, we now have $\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}$ by definition being a weighted average of $\mathbf{x}_{1},\mathbf{x}_{2}$ and thus representing points along $\mathbf{x}_{2}-\mathbf{x}_{1}$ which is **only the line segment connecting** the two points
   
 A set $S\subset \mathbb{R}^n$ is a **convex set** if for all $\mathbf{x}_{1}\neq\mathbf{x}_{2}\in S$ and any $\lambda \in[0,1]$, we have $\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\in S$
 - Thus the geometric interpretation is that a set is convex if any segment connecting any two of its elements is also contained entirely in the set
@@ -50,17 +50,8 @@ Let $\mathbf{x}_{1},\dots,\mathbf{x}_{k}$ be vectors in $\mathbb{R}^n$ and let $
 	- Recall, halfspaces are convex sets, and the intersection of convex sets is convex, therefore; **polyhedrons are convex sets** and we will refer to them as convex polyhedrons henceforth
 - The simplest convex polyhedron is a single closed halfspace, so where $m=1$
 - If a convex polyhedrons is **bounded** then by definition it is also a convex polytope defined by **all convex combinations of its finitely many extreme points** (more on extreme points later); it if its unbounded (ex. a single closed halfspace) then it is still a convex hull by definition but not a convex polytope
-
-**Convex Function:** a function $f:S\subseteq \mathbb{R}^n\to \mathbb{R}$ defined on a convex set $S$ is a convex function if for all $\mathbf{x}_{1},\mathbf{x}_{2}\in S$ and $\lambda \in[0,1]$ we have $f(\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2})\leq \lambda f(\mathbf{x}_{1})+(1-\lambda)f(\mathbf{x}_{2})$
-- Then consider that a standard **linear function** $f:\mathbb{R}^n\to \mathbb{R}$ of the form $f(\mathbf{x})=\mathbf{a}^{\top}\mathbf{x}$ is convex, directly from the definition above
-- Let $f_{1},f_{2},\dots,f_{k}:\mathbb{R}^n\to \mathbb{R}$ be convex linear or affine functions, and let $g$ be a **piecewise linear convex function** defined over various intervals by these functions, then:
-	- The function $g(\mathbf{x})=\max(f_{1},f_{2},\dots,f_{k})$ is **also a convex function**, and **minimizing** said function is the same as solving a standard LPP where each function is a constraint $f_{i}=\mathbf{a}^{\top}\mathbf{x}\leq z$ and we seek to minimize $-\max(-z)$ where $z=g(\mathbf{x})$, ie. the smallest value that the maximum of all the functions hits
-		- Then, each halfspace opens upward in the $z$ direction (set $f_{i}=\mathbf{a}^{\top}\mathbf{x}-z\leq 0$, then the $z$ component is $-1$)
-		- Since we are minimizing, recall we negate the maximum of the negation of the original objective, and we must also constrain $z=z^+ -z^-$ where $z^+,z^- \geq 0$
-	- Note, this theorem also applies for nonlinear $f_{1},f_{2},\dots,f_{k}:\mathbb{R}^n\to \mathbb{R}$, but
-	- Also note that piecewise linear convex functions can **approximate any convex function**
 # <u>Linear Programming Problems</u>
-**General Form:** find values of $x_{1},x_{2},\dots,x_{n}$ such that:
+**General Form:** find value(s) of $\mathbf{x}=x_{1},x_{2},\dots,x_{n}$ such that:
 $$
 \begin{aligned}
 \text{max or min}\quad z=\mathbf{c}^{\top}\mathbf{x} \\
@@ -73,11 +64,13 @@ $$
 $$
 Where each equality or inequality in the constraints chooses **any one** of the signs
 - The **objective function** is the function to maximize or minimize
-- The **constraints** are the rest of the equalities or inequalities to be satisfied
+- The **constraints** are the set of the equalities or inequalities to be satisfied
 - The **variables are all constrained** to be nonnegative as well, ie. $\mathbf{x}\geq 0$
 - The objective function and constraints can also be expanded out into linear summations
 	- The constraints can be compacted into $\mathbf{A}\mathbf{x}=\mathbf{b}$ if the sign is the same among all constraints (equality here), where $\mathbf{A}\in \mathbb{R}^{m\times n}$, $\mathbf{x}\in \mathbb{R}^n$ and $\mathbf{b}\in \mathbb{R}^m$
 A vector that satisfies the constraints of an LPP is a **feasible solution**, the set of all feasible solutions is the **feasible set**, and the feasible solution that maximizes or minimizes the objective function as needed is the **optimal solution**
+- The objective function is completely independent of the constraints and feasible set; there is not necessarily an intersection or any other relationship between them
+	- The feasible set contains the optimal solution regardless of the objective function, but the optimal solution and value can change depending on the objective function
 
 **Standard Form:**
 $$
@@ -97,10 +90,10 @@ $$
 $$
 We do not have a standard or canonical form if we have an LPP where:
 - The objective function is to be minimized
+- The constraints vary between equalities, inequalities
 - Some variables are not constrained to be nonnegative
-- The constraints have varying signs
 
-However, we can show that **any arbitrary LPP has an equivalent standard form**:
+However, we can show that **any general form LPP has an equivalent standard form**:
 - Every minimization objective can be turned into a maximization objective, by observing that $\min\sum_{i=1}^nc_{i}x_{i}=-\max(-\sum_{i=1}^nc_{i}x_{i})$
 - Any $\geq$ inequality $a_{1}x_{1}+a_{2}x_{2}+\dots+a_{n}x_{n}\geq b$ can simply be negated to get $-a_{1}x_{1}-a_{2}x_{2}-\dots-a_{n}x_{n}\leq -b$
 - Any equality can be written as two inequalities, ie. $\sum_{i=1}^na_{i}x_{i}=b$ can be written in the constraints as $\sum_{i=1}^na_{i}x_{i}\geq b$ and $\sum_{i=1}^na_{i}x_{i}\leq b$ together
@@ -113,9 +106,19 @@ Any LPP also has an **equivalent canonical form**:
 	- The resulting coefficient matrix $\mathbf{A}$ is in $\mathbb{R}^{m\times(n+m)}$
 	- The resulting objective function becomes $f:\mathbb{R}^{m\times(n+m)}\to \mathbb{R}$ where the coefficients of the slack variables are $0$ (but **still count for the dimension** of the domain!)
 
-==Absolute values in objectives vs absolute values in constraints
-LPPs with variables for coefficients
-Objective function is completely independent of constraints feasible set (no intersection or any other relationship needed); the former decides the optimal point, but the value can change for same point by just changing objective function==
+If any variable $x_{j}$ in inside an **absolute value** function, introduce $|x_{j}|=x_{j}^++x_{j}^-$ with $x_{j}^+,x_{j}^- \geq 0$ and replace across the LPP
+- In these cases $x_{j}$ will necessarily be free; if it was constrained to begin with, the absolute value would be immediately resolved
+
+
+**Convex Function:** a function $f:S\subseteq \mathbb{R}^n\to \mathbb{R}$ defined on a convex set $S$ is a convex function if for all $\mathbf{x}_{1},\mathbf{x}_{2}\in S$ and $\lambda \in[0,1]$ we have $f(\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2})\leq \lambda f(\mathbf{x}_{1})+(1-\lambda)f(\mathbf{x}_{2})$
+- Then consider that a standard **linear function** $f:\mathbb{R}^n\to \mathbb{R}$ of the form $f(\mathbf{x})=\mathbf{a}^{\top}\mathbf{x}$ is convex, directly from the definition above
+- Let $f_{1},f_{2},\dots,f_{k}:\mathbb{R}^n\to \mathbb{R}$ be convex linear or affine functions, and let $g$ be a **piecewise linear convex function** defined over various intervals by these functions, then:
+	- Then the function $z=\max(f_{1},f_{2},\dots,f_{k})$ is **also a convex function**, and **minimizing** said function is the same as solving a **standard LPP where each function is a constraint**
+		- Each function must satisfy $f_{i}=\mathbf{a}_{i}^{\top}\mathbf{x}\leq z$ by definition at the solution(s), so each constraint is $\mathbf{a}_{i}^{\top}\mathbf{x}-z\leq 0$ (or $\leq$ some number, for affine $f_{i}$)
+		- The objective is to negate the minimization of $\max(-z)$, ie. find the smallest value that the maximum of all the functions hits
+		- Note $z$ is a new variable here, so we must also constrain $z=z^+ -z^-$ where $z^+,z^- \geq 0$ and replace $z$ above with this
+	- Note, this theorem also applies for nonlinear $f_{1},f_{2},\dots,f_{k}:\mathbb{R}^n\to \mathbb{R}$, but
+	- Also note that piecewise linear convex functions can **approximate any convex function**
 # <u>Extreme Point Theorem</u>
 The set of all points that satisfies the constraints on an LPP is the **intersection of closed halfspaces and hyperplanes**; recall, both are convex sets and the intersection of convex sets is convex, thus the **feasible set is convex** if it is nonempty
 - Specifically, nonempty **feasible sets are convex polyhedrons** defined by all convex combinations of their **finitely many extreme points**, and if the polyhedron is **bounded** then the feasible set is a **convex polytope**
@@ -154,8 +157,8 @@ Note, each basis matrix is $\mathbf{B}= [\mathbf{A}_{B(1)} \cdots \mathbf{A}_{B(
 - Note the $n$ standard nonnegativity constraints are counted as separate individual constraints here, but similarly if $\mathbf{x}^*$ satisfies $x_{j}= 0$ for some $1\leq j\leq n$, then the $j$th constraint is active at $\mathbf{x}^*$
 - It follows that if $n$ total constraints are active at $\mathbf{x}^*$ and they are linearly independent, then $\mathbf{x}^*$ solves the system of linear equations in $n$ unknowns defined by this set of equations
 	- Recall from linear algebra that such a system has a unique solution iff these $n$ equations are linearly independent (coefficient vectors are not scalar multiples of each other)
-	- With $m<n$ active constraints, the associated $\mathbf{x}^*$ **cannot be a unique solution**
-	- With $m>n$ **at least** $n$ of the active constraints must be linearly independent for a unique solution
+	- With $<n$ active constraints, the associated $\mathbf{x}^*$ **cannot be a unique solution**
+	- With $>n$ active constraints, **at least** $n$ of them must be linearly independent for a unique solution
 		- If $>n$ constraints are active, refer to definition of degeneracy below
 
 Let $\mathbf{x}^*\in P$ and $I=\{ i:\mathbf{a}_{i}^\top \mathbf{x}^*=b_{i}\}$, ie. the set of row indices of active constraints at $\mathbf{x}^*$, then the following statements are **equivalent**
@@ -206,11 +209,11 @@ Note, moving in a basic direction preserves the equality constraints $\mathbf{A}
 - $\mathbf{c}_{\mathbf{B}}^\top$ is the coefficients vector corresponding to the basic variables at this BFS
 - $c_{j}$ is the coefficient corresponding to the nonbasic direction where $d_{j}=1$
 - Intuitively, this is the coefficient of the variable corresponding to the $j$th nonbasic variable minus the mitigating sum of the basic coefficient changes to maintain feasibility
-	- Ie. the change in the objective when $x_{i}$ increases by $1$
-- Note, the **reduced costs at basic variable indices** at a point are always $0$
+	- Ie. the change in the objective when $x_{j}$ increases by $1$ (and $\mathbf{x}_{\mathbf{B}}$ changes by whatever)
 - The vector $\bar{\mathbf{c}}\in \mathbb{R}^{n-m}$ contains all reduced costs in all basic directions at the point
 
-It follows that if we want to maximize our objective function, for a BFS $\mathbf{x}$ and its associated basis matrix $\mathbf{B}$ and reduced cost vector $\bar{\mathbf{c}}$, then we have $\bar{\mathbf{c}}\leq 0 \iff \mathbf{x}$ is the optimal solution
+It follows that if we want to **maximize** our objective function, for a BFS $\mathbf{x}$ and its associated basis matrix $\mathbf{B}$ and reduced cost vector $\bar{\mathbf{c}}$, then we have $\bar{\mathbf{c}}\leq 0 \iff \mathbf{x}$ is the optimal solution
+- Symmetrically to **minimize** our objective we want $\bar{\mathbf{c}}\geq 0$
 # <u>Extreme Point Theorem Restated</u>
 **Extreme Point Theorem:** a polyhedron $P\subseteq \mathbb{R}^n$ contains a line if there is a point $\mathbf{x}_{0}\in P$ and a direction vector $\mathbf{0}\neq \mathbf{d}\in \mathbb{R}^n$ such that $\mathbf{x}_{0}+t\mathbf{d}\in P$ for all $t\in R$
 
@@ -312,24 +315,24 @@ Once there are **no negative coefficients remaining** in the objective function,
 - Stalling: The simplex method performs a pivot without improving the objective function
 - Cycling: In rare cases, the simplex method can return to a previously visited basis, potentially repeating indefinitely
 # <u>Two-Phase Method</u>
-Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial basis of slack/surplus variables will not be a BFS because one of the components of this initial basic solution will be negative
-- We can resolve this issue with the two-phase method; first, we do all necessary negations and introductions of surplus / slack variables to ensure **canonical form** and $\mathbf{b}\geq \mathbf{0}$
-- **Phase 1:** introduce **artificial variables** $y_{i}$ for each constraint, where each is constrained $y_{i}\geq 0$ for $i\in \{ 1,2,\dots,m \}$ and has $0$ coefficients in the objective function, so $\mathbf{y}\in \mathbb{R}^m$ and $\mathbf{y}\geq 0$
+Recall in Simplex, if initially $\mathbf{b}\not\geq \mathbf{0}$ then the initial basis of slack/surplus variables will not be a BFS because one of the components of this initial basic solution will be negative; we can resolve this issue with the two-phase method:
+- First, **negate** any constraints where $b_{i}<0$ to ensure $\mathbf{b}\geq \mathbf{0}$, then intro surplus / slack variables to ensure **canonical form**, lastly intro **artificial variables** to any constraints where there is a surplus variable (which recall have $-1$ coefficients and thus $b_{i}\geq 0$ would result in non-BFS initial basis) 
+- **Phase 1:** introduce **artificial variables** $y_{i}$ for each constraint where the coefficient in the initial basis $<0$, where each is constrained $y_{i}\geq 0$ for $i\in \{ 1,2,\dots,m \}$ and has $0$ coefficients in the objective function, so $\mathbf{y}\in \mathbb{R}^m$ and $\mathbf{y}\geq 0$
 	- This makes the feasible set bigger (increases the dimension by 1)
 	- A vector $\mathbf{x}$ is a BFS to the original LPP iff $[\mathbf{x}\;\mathbf{0}]^\top$, which is the original BFS with $y_{i}=0$ for all the artificial variables, is a BFS for the LPP with artificial variables
-	- For the artificial LPP, choose the initial BFS $[\mathbf{0}\;\mathbf{b}]^\top$ which is the vector with all 0 except the components that are artificial variables which are $\mathbf{b}$ 
+	- For the artificial LPP, choose the initial BFS $[\mathbf{0}\;\mathbf{b}]^\top$ which is the vector with all 0 except the components that are slack / surplus and artificial variables, all equalling to $\mathbf{b}$ 
 		- Now this basis is a valid initial BFS for Simplex, notice it is not of the form $[\mathbf{x}\;\mathbf{0}]^\top$ so it is not a valid BFS for the original LPP yet
 		- Auxiliary LPP: minimize $y_{1}+\dots+y_{m}$
 			- If we can get this to $0$ then all artificial variables are $\mathbf{y}=\mathbf{0}$, and we get the desired form $[\mathbf{x}\;\mathbf{0}]^\top$
 			- If the **auxiliary minimum** is $>0$ then there is **no BFS** to the original LPP
 			- Then first set $\min(y_{1}+\dots+y_{m})$ to $-\max(-y_{1}-\dots-y_{m})$
-				- **Re-express this objective function's artificial variables** in terms of all the relevant $x_{i}$ based on constraints
+				- **Re-express this objective function's artificial variables** in terms of all the relevant $x_{i}$ based on constraints; that objective function then goes into the auxiliary Simplex 
 				- Simplex with initial basis being the artificial variables
 				- When this simplex terminates we have a BFS of the form $[\mathbf{x}\;\mathbf{0}]^\top$, from which we get a valid initial basis $\mathbf{x}$ for the original LPP
 - **Phase 2:**
 	- **Case 1:** if the Simplex above terminates with $\mathbf{y}=\mathbf{0}$
 		- Remove the columns with the artificial variables and replace the cost row with the original cost
-			- Ensure the original objective row now satisfies requirements of **all 0s in basic columns**, otherwise do more row reduction; this is a shortcut compared to just starting with the original tableau and the new basis
+			- Ensure the original **objective row** now satisfies requirements of **all 0s in basic columns**, otherwise do more row reduction; this is a shortcut compared to just starting with the original tableau and the new basis
 	- **Case 2:** if the Simplex above terminates with $\mathbf{y}\neq \mathbf{0}$; we ignore this case
 - If objective functions ever have decimal coefficients, just multiply them by some magnitude of 10 and divide back in the end
 # <u>Duality</u>
