@@ -725,28 +725,83 @@ An artificial neuron takes an input vector $\mathbf{x}$ and computes a weighted 
 	- Input layer is $\mathbf{a}^{(0)}\in \mathbb{R}^{D^{(0)}}$
 	- Weights matrix is $\mathbf{W}^{(i)}\in \mathbb{R}^{D^{(i)}\times D^{(i-1)}}$ where $W_{j,k}^{(i)}\in \mathbb{R}$ is the weight applied to the output of unit $k$ in layer $i-1$ to produce the output of unit $j$ in layer $i$
 	- Bias vector $\mathbf{b}^{(i)}\in \mathbb{R}^{D^{(i)}}$ where $b_{j}^{(i)}$ is the bias of the $j$th unit 
-	- Pre-activations $\mathbf{z}^{(i)}\in \mathbb{R}^{D^{(i)}}$ where $z_{j}^{(i)}$ is the pre-activation of the $j$th unit and $\mathbf{z}^{(i)}=\mathbf{W}^{(i)}\mathbf{a}^{(i-1)}+\mathbf{b}^{(i)}$
-	- Activations are $\mathbf{a}^{(i)}\in \mathbb{R}^{D^{(i)}}$ where $a_{j}^{(i)}$ is the activation of the $j$th unit; these activations are computed as $f^{(i)}(\mathbf{W}^{(i)}\mathbf{a}^{(i-1)}+\mathbf{b^{(i)}})=f^{(i)}(\mathbf{z}^{(i)})=\mathbf{a}^{(i)}$ 
-	- Activation function is $f^{(i)}$; note this is specific to the layer
+	- Pre-activations $\mathbf{z}^{(i)}\in \mathbb{R}^{D^{(i)}}$ where $z_{j}^{(i)}$ is the pre-activation of the $j$th unit and $\mathbf{z}^{(i)}=\mathbf{W}^{(i)}\mathbf{a}^{(i-1)}+\mathbf{b}^{(i)}$, ie. each component $z^{(i)}_j = \sum_{k=1}^{D^{(i-1)}} W^{(i)}_{j,k} \, a^{(i-1)}_k + b^{(i)}_j$
+	- Activations are $\mathbf{a}^{(i)}\in \mathbb{R}^{D^{(i)}}$ where $a_{j}^{(i)}$ is the activation of the $j$th unit; these activations are computed as $f^{(i)}(\mathbf{W}^{(i)}\mathbf{a}^{(i-1)}+\mathbf{b^{(i)}})=f^{(i)}(\mathbf{z}^{(i)})=\mathbf{a}^{(i)}$, ie. each component $a^{(i)}_j = f^{(i)}\!\bigl(z^{(i)}_j\bigr)$
+	- Activation function is $f^{(i)}$; note this can be specific to the layer
 	- Final prediction is $\mathbf{a}^{(m)}\in \mathbb{R}^{D^{(m)}}$ where for $\mathbf{t}\in \mathbb{R}^n$ we have $D^{(m)}=n$
 
 
-Any given activation function in an MLP generally takes the form $f:\mathbb{R}\to \mathbb{R}$ and is **nonlinear**
+Any given **activation function** in an MLP generally takes the form $f:\mathbb{R}\to \mathbb{R}$ and is **nonlinear**
 - Nonlinear activation functions are the source of nonlinearity in MLPs; with linear activation functions an MLP would be linear and could be reduced to just one layer with function composition, thus choice of activation functions is key
 - Generally, the activation function at a layer $i$ is applied element-wise to the pre-activations to determine the activations, ie. $\mathbf{a}^{(i)}=f^{(i)}(\mathbf{z}^{(i)})$; the **softmax activation function is an exception** which generates a discrete probability distribution over the units
-- There are four types of activation functions generally used in simpler MLPs
-
-The **sigmoid** function, as we already encountered in logistic regression, which has two appealing properties as an activation function
-- The sigmoid is a smooth and everywhere-differentiable approximation of the threshold / step function, which makes gradient descent based training possible
-- It mirrors the biological intuition of a neuron firing; instead of treating a neuron as either firing or not firing, we can interpret the sigmoid’s output as the neuron’s rate of firing, or the probability that it fires
-==However the sigmoid also had its drawbacks: come back to this after backprop==
-- **Saturation:** when $|z|$ is large (ie. very confident), the sigmoid is nearly flat as it asymptotically approaches $0$ or $1$; thus the derivative approaches $0$ and gradient descent barely updates a saturated unit's incoming weights, even if the prediction is wrong
-- **Vanishing Gradient:** even for deep MLPs with no saturated units, 
+There are four types of activation functions generally used in simpler MLPs:
+- The **sigmoid** function, as we already encountered in logistic regression, which has two appealing properties as an activation function
+	- The sigmoid is a smooth and everywhere-differentiable approximation of the threshold / step function, which makes gradient descent based training possible
+	- It mirrors the biological intuition of a neuron firing; instead of treating a neuron as either firing or not firing, we can interpret the sigmoid’s output as the neuron’s rate of firing, or the probability that it fires
+	- However the sigmoid also had its drawbacks:
+		- **Saturation:** when $|z|$ is large (ie. very confident), the sigmoid is nearly flat as it asymptotically approaches $0$ or $1$; thus the derivative approaches $0$ and gradient descent barely updates a saturated unit's incoming weights, even if the prediction is wrong
+		- **Vanishing Gradient:** even for deep MLPs with no saturated units, the weights in the early layers of a deep network learn very slowly because the sigmoid's maximum derivative value is $0.25$ at $z=0$
+- The **hyperbolic tangent** function $\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}= 2\sigma(2z) - 1$
+- The **rectified linear unit** function $\text{ReLU}(z) = \max(0, z) = \begin{cases} z & \text{if } z \geq 0 \\ 0 & \text{if } z < 0 \end{cases}$
+- The **threshold / step** function $f(z) = \begin{cases} 1 & \text{if } z \geq 0 \\ 0 & \text{if } z < 0 \end{cases}$
+- All three above of which also come with their own drawbacks and benefits
 ## <u>Expressiveness of Neural Networks</u>
-**Unit:** any node
+The universal approximation theorem guarantees that a suitable network to represent any nonlinear function exists, but it has three limitations that matter in practice:
+1. The theorem does not say how many hidden units are needed, and the number can be exponential
+2. A network that fits the training data may not generalize; if a network can represent any function, it can also memorize any dataset, including its noise and label errors
+3. The theorem does not tell us how to find the weights; we must do gradient descent
 ## <u>Backpropogation</u>
-**Unit:** any node
-# <u>7: Probabilistic Modeling</u>
+The partial of the loss of an $m$ layer MLP with respect to the **output** layer's weight $W_{j,k}^{(m)}$:
+$$
+\begin{aligned}
+& \frac{\partial \mathcal{L}}{\partial W^{(m)}_{j,k}}
+= \frac{\partial \mathcal{L}}{\partial a^{(m)}_j}
+\cdot \frac{\partial a^{(m)}_j}{\partial z^{(m)}_j}
+\cdot \frac{\partial z^{(m)}_j}{\partial W^{(m)}_{j,k}}
+= \frac{\partial \mathcal{L}}{\partial a^{(m)}_j}
+\cdot f'^{(m)}(z_{j}^{(m)})
+\cdot a_{k}^{(m-1)}
+\end{aligned}
+$$
+Where:
+- $\frac{\partial \mathcal{L}}{\partial a^{(m)}_j}$ is determined by choice of loss function, leave it as is
+- $\frac{\partial a^{(m)}_j}{\partial z^{(m)}_j}=f'^{(m)}(z_{j}^{(m)})$ since $a_{j}^{(m)}=f^{(m)}(z_{j}^{(m)})$
+- $\frac{\partial z^{(m)}_j}{\partial W^{(m)}_{j,k}}=a_{k}^{(m-1)}$ since $z_{j}^{(m)}=W_{j,1}^{(m)}a_{1}^{(m-1)}+W_{j,2}^{(m)}a_{2}^{(m-1)}+\dots$
+From which the intermediates follow:
+- $\frac{\partial \mathcal{L}}{\partial z^{(m)}_j} = \frac{\partial \mathcal{L}}{\partial a^{(m)}_j} \cdot f^{(m)\prime}\!\bigl(z^{(m)}_j\bigr)$; vectorized $\nabla_{\mathbf{z}^{(M)}} \mathcal{L} = (\nabla_{\mathbf{a}^{(M)}} \mathcal{L}) \odot (f^{(M)\prime}(\mathbf{z}^{(M)}))$
+- $\frac{\partial \mathcal{L}}{\partial W^{(m)}_{j,k}} = \frac{\partial \mathcal{L}}{\partial z^{(m)}_j} \cdot a^{(m-1)}_k$
+- $\frac{\partial \mathcal{L}}{\partial b^{(m)}_j} = \frac{\partial \mathcal{L}}{\partial z^{(m)}_j}$
+
+As we move backward to the **penultimate** $m-1$ layer, notice the activations in this layer **fan out** (ie. have multiple edges) to multiple nodes in the computation graph, since they are used for each node in the $m$ layer:
+$$
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial W^{(m-1)}_{j,k}}
+&= \left(
+\sum_{\ell=1}^{D^{(m)}}
+\frac{\partial \mathcal{L}}{\partial a^{(m)}_\ell}
+\cdot \frac{\partial a^{(m)}_\ell}{\partial z^{(m)}_\ell}
+\cdot \frac{\partial z^{(m)}_\ell}{\partial a^{(m-1)}_j}
+\right)
+\cdot \frac{\partial a^{(m-1)}_j}{\partial z^{(m-1)}_j}
+\cdot \frac{\partial z^{(m-1)}_j}{\partial W^{(m-1)}_{j,k}} \\
+&= \left(
+\sum_{\ell=1}^{D^{(m)}}
+\frac{\partial \mathcal{L}}{\partial a^{(m)}_\ell}
+\cdot f^{(m)\prime}\!\bigl(z^{(m)}_\ell\bigr)
+\cdot W^{(m)}_{\ell,j}
+\right)
+\cdot f^{(m-1)\prime}\!\bigl(z^{(m-1)}_j\bigr)
+\cdot a^{(m-2)}_k
+\end{aligned}$$
+Where $D^{(m)}$ is the number of nodes in layer $m$ in an MLP, which here is the number of edges out of $a_{j}^{(m-1)}$, where the intermediates follow:
+- $\frac{\partial \mathcal{L}}{\partial z^{(m-1)}_j} = \left( \sum_{\ell=1}^{D^{(m)}} \frac{\partial \mathcal{L}}{\partial z^{(m)}_\ell} \cdot W^{(m)}_{\ell,j} \right) \cdot f^{(m-1)\prime}\!\bigl(z^{(m-1)}_j\bigr)$; vectorization of the summation  $\nabla_{\mathbf{a}^{(m)}} \mathcal{L} = (\mathbf{W}^{(m+1)})^\top (\nabla_{\mathbf{z}^{(m+1)}} \mathcal{L})$ and of the whole $\nabla_{\mathbf{z}^{(m)}} \mathcal{L} = (\mathbf{W}^{(m+1)})^\top (\nabla_{\mathbf{z}^{(m+1)}} \mathcal{L}) \odot f^{(m)\prime}(\mathbf{z}^{(m)})$
+- $\frac{\partial \mathcal{L}}{\partial W^{(m-1)}_{j,k}} = \frac{\partial \mathcal{L}}{\partial z^{(m)}_j} \cdot a^{(m-1)}_k$; vectorized $\nabla_{\mathbf{W}^{(m)}} \mathcal{L} = (\nabla_{\mathbf{z}^{(m)}} \mathcal{L}) (\mathbf{a}^{(m-1)})^\top$
+- $\frac{\partial \mathcal{L}}{\partial b^{(m-1)}_j} = \frac{\partial \mathcal{L}}{\partial z^{(m-1)}_j}$; vectorized $\nabla_{\mathbf{b}^{(m)}} \mathcal{L} = \nabla_{\mathbf{z}^{(m)}} \mathcal{L}$
+Note as we move further back the layers each time there is a fan out, we would need another nested summation!
+
+
+**Backpropagation** takes advantage of the fact that a backward pass can reuse some partial derivative computations
+- ==Complete later==
 ## <u>Maximum Likelihood and Maximum-a-Posteriori</u>
 Let $\mathcal{D}=x^{(1)},x^{(2)},\dots,x^{(n)}$ be **iid** observed data points 
 
