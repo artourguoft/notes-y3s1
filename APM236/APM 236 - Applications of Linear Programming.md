@@ -14,7 +14,7 @@ Let $\mathbf{a}$ be some **nonzero** vector in $\mathbb{R}^n$ representing the c
 	- Note, this is a **closed halfspace**, the other half of which is the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}< s\}$
 	- We also define an **open halfspace** as the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}> s\}$, and the other half of which is $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{a}^{\top}\mathbf{x}\leq s\}$
 	- The boundary of its corresponding halfspaces is a hyperplane; for closed halfspaces this boundary is also contained in the halfspace
-	- Note, halfspaces open in the **opposite direction** of $\mathbf{a}$
+	- Note, halfspaces open in the **opposite direction** of $\mathbf{a}$ when in $\leq$ form (and vice versa for $\geq$)
   
 We can also define a **line** by any two distinct points $\mathbf{x}_{1}\neq\mathbf{x}_{2}$ on the line, as the set $\{ \mathbf{x}\in \mathbb{R}^n :\mathbf{x}=\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}\text{ where }\lambda \in \mathbb{R}\}$
 - Note $\lambda \mathbf{x}_{1}+(1-\lambda)\mathbf{x}_{2}=\mathbf{x}_{2}+\lambda(\mathbf{x}_{1}-\mathbf{x}_{2})$, so the whole line is all scalar multiples of the line segment connecting the two points
@@ -198,6 +198,7 @@ Basic directions are needed to know where we can move from a BFS while remaining
 - All other nonbasic variables remain unchanged
 - The $\mathbf{d}_\mathbf{B} = -\mathbf{B}^{-1}\mathbf{A}_j$ captures how all the basic variables must change so that the constraints remain satisfied
 	- This follows from us requiring $\mathbf{A}(\mathbf{x}+\theta \mathbf{d})=\mathbf{b}$ for feasibility, which implies $\mathbf{A}\mathbf{d}=\mathbf{B}\mathbf{d}_\mathbf{B} + \mathbf{A}_{j}=\mathbf{0}$, ie. we require that the changes in basic variables and the move $d_{j}=1$ in the $j$th nonbasic variable cancel out
+	- This also means we can calculate remaining components ($\mathbf{d}_{\mathbf{B}}$) of $\mathbf{d}$ after setting $d_{j}=1$ and all other nonbasic $d_{i}=0$ by solving for those components in $\mathbf{A}\mathbf{d}=\mathbf{0}$ (useful when we have high dim $\mathbf{B}$)
 
 Note, moving in a basic direction preserves the equality constraints $\mathbf{A}\mathbf{x}=\mathbf{b}$ but it **does not necessarily preserve the nonnegativity** constraints $\mathbf{x}\geq 0$, so to answer **which basic directions** at a given BFS $\mathbf{x}^*$ are **feasible directions**:
 - If $\mathbf{x}^*$ is **not degenerate**; then **all** basic directions at this point are feasible directions
