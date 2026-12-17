@@ -68,7 +68,7 @@ Data should be representative of what we want a model to be ultimately applied t
 ## <u>k-Nearest Neighbours</u>
 **1st-Nearest-Neighbour Classifier:** for a test point $\mathbf{x}$, calculate the distance to **all** training points, find the closest one $\mathbf{x}^{(C)}=\text{argmin}\text{ distance}(\mathbf{x}^{(i)},\mathbf{x})$ and simply set the prediction to its class ie. $y=f(\mathbf{x})=t^{(C)}$
 - There are different definitions of closest, stemming from several options for calculating **distance** between data points $\mathbf{x}^{(a)}$ and $\mathbf{x}^{(b)}$
-	- **Euclidean Distance:** also known as $L_{2}$ distance in $d$-dimensional space, $||\mathbf{x}^{(a)}-\mathbf{x}^{(b)}||_{2}=\sqrt{ \sum_{j=1}^d (x^{(a)}_{j}-x^{(b)}_{j})}$
+	- **Euclidean Distance:** also known as $L_{2}$ distance in $d$-dimensional space, $||\mathbf{x}^{(a)}-\mathbf{x}^{(b)}||_{2}=\sqrt{ \sum_{j=1}^d (x^{(a)}_{j}-x^{(b)}_{j})^2}$
 	- **Manhattan Distance:** also known as $L_{1}$ distance in $d$-dimensional space, $||\mathbf{x}^{(a)}-\mathbf{x}^{(b)}||_{1}=\left( \sum_{j=1}^d |x^{(a)}_{j}-x^{(b)}_{j}|\right)$
 	- **Cosine Distance:** the angle between two vectors; useful when direction is more important than distance, $\text{cos-dist}(\mathbf{x}^{(a)},\mathbf{x}^{(b)})=1-\frac{\mathbf{x}^{(a)}\cdot \mathbf{x}^{(b)}}{ ||\mathbf{x}^{(a)} ||_{2}\cdot||\mathbf{x}^{(b)} ||_{2}}$
 - The closest training point is then found at the index $C$ where $\mathbf{x}^{(C)}$ minimizes our chosen distance measure to the test point $\mathbf{x}$ 
@@ -802,6 +802,7 @@ Note as we move further back the layers each time there is a fan out, we would n
 
 **Backpropagation** takes advantage of the fact that a backward pass can reuse some partial derivative computations
 - ==Complete later==
+# <u>7: Probabilistic Modeling</u>
 ## <u>Maximum Likelihood and Maximum-a-Posteriori</u>
 Let $\mathcal{D}=x^{(1)},x^{(2)},\dots,x^{(n)}$ be **iid** observed data points 
 
