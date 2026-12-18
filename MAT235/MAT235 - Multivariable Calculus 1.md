@@ -177,7 +177,7 @@ With the graph of $\mathbf{F}$, we can determine the sign of divergence at a poi
 
 
 Vector fields with both $\text{div}\mathbf{F}(x,y,z)=0$ and $\text{curl}\mathbf{F}(x,y,z)=\mathbf{0}$ are **constant vector fields**
-## <u>14: Partial Derivatives</u>
+## <u>14: Partial and Directional Derivatives</u>
 ### <u>14.1: Functions of Several Variables</u>
 A **function** $f$ **of two variables** is a rule that assigns to each ordered pair of real numbers $(x,y)$ in a set $D$, a unique real number denoted $f(x,y)$
 - Here $x,y$ are **independent variables**, and $f(x,y)$ is the **dependent variable** (often labelled $z$, where $z=f(x,y)$)
@@ -479,7 +479,8 @@ There is a simpler definition; if the partial derivatives $f_{x},f_{y}$ **exist 
 - Intuitively, differentiability at a point $(a,b)$ is defined as the existence of a tangent plane to the surface at that point (following from the existence of continuous partials); similar to the single variable definition with the existence of a tangent line
 Then, to **show that a function is differentiable**, we can:
 - Show that both partial derivatives exist and are continuous 
-### <u>14.7: Extrema</u>
+## <u>15: Optimization</u>
+### <u>[15.1]: Extrema</u>
 **Fermat's Theorem:** if $f(x,y)$ has a local maximum or local minimum at a point $(a,b)$ and is **differentiable** there (recall, this means $f_{x}(a,b)$ and $f_{y}(a,b)$ exist and are continuous), then $f_{x}(a,b)=f_{y}(a,b)=0$
 - This can also be written in **gradient** form as $\nabla f(a,b)=\mathbf{0}$
 	- It follows from the definition of directional derivative for **differentiable** functions that **all directional derivatives** are also $0$ at extrema
@@ -509,19 +510,18 @@ If **any partials do not exist**, then we **cannot** use the Second Derivatives 
 - If both cross sections are less than or greater than $f(a,b)$ around the point; this suggests local extrema
 
 One common application of finding local extrema is **determining the shortest distance** between a point $(a,b,c)$ and a plane, which involves finding a point $(x,y,z)$ on the plane. The distance is $d=\sqrt{(x-a)^2+(y-b)^2+(z-c)^2}$, we then express $z$ as a function of $x$ and $y$ (from the given plane equation) and thus get $d^2=f(x,y)$, from where we do the second derivatives test process above.
-## <u>15: ?</u>
 ### <u>[15.2]: Global Extrema and Optimization</u>
-If we restrict the domain of a two variable function, the resulting domain can be:
-- **Closed**; meaning the region is one which contains its boundary
+If we restrict the domain of a two variable function, the resulting region $R\subseteq \mathbb{R}^2$ can be:
 - **Bounded**; meaning the region does not stretch to infinity in any direction
-Regions of $\mathbb{R}^2$ can be bounded but not closed, bounded and closed, or neither
+- **Closed and bounded**; meaning the region is one which contains its boundary and does not stretch to infinity in any direction 
+- Neither closed nor bounded
 
-**Extreme Value Theorem for Multi Variable Functions:** if $f$ is a **continuous** function on a **closed and bounded** region $R\subset \mathbb{R}^2$, then $f$ has **both** a global maximum and a global minimum at some points in $R$
+**Extreme Value Theorem for Multivariable Functions:** if $f$ is a **continuous** function on a **closed and bounded** region $R\subset \mathbb{R}^2$, then $f$ has **both** a global maximum and a global minimum at some points in $R$
 - If $f$ is not continuous over $R$, or $R$ is not closed and bounded, then EVT cannot guarantee the existence of either global extremum
 - This is analogous to the single variable EVT, wherein a continuous function on a closed interval ($\mathbb{R}^2$ analog is a bounded and closed region) is guaranteed to have both global extrema, but no guarantee otherwise
 
 To locate **global extrema** for a function multivariable function on a region of its domain $R\subset \mathbb{R}^2$:
-- Find all critical points of $f$ in the region $R$; ie. $(a,b)\in R$ where $f_{x}(a,b)=0$ and $f_{y}(a,b)=0$ or undefined
+- Find all critical points of $f$ in the region $R$; ie. $(a,b)\in R$ where $\nabla f(a,b)=\mathbf{0}$ or undefined
 - Evaluate $f$ at the critical points, or classify by the Second Derivatives Test if needed
 - If the region $R$ is **closed**, evaluate $f$ for extrema along the boundaries; ie. consider the boundaries as cross-sections and determine the extrema for the resulting single variable functions
 	- Recall here that critical points of a single variable function $g$ occur when $g'(a)=0$ or undefined; sometimes even this is not needed as the function is monotonically increasing or decreasing
