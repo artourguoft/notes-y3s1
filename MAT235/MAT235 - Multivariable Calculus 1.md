@@ -512,12 +512,13 @@ If **any partials do not exist**, then we **cannot** use the Second Derivatives 
 One common application of finding local extrema is **determining the shortest distance** between a point $(a,b,c)$ and a plane, which involves finding a point $(x,y,z)$ on the plane. The distance is $d=\sqrt{(x-a)^2+(y-b)^2+(z-c)^2}$, we then express $z$ as a function of $x$ and $y$ (from the given plane equation) and thus get $d^2=f(x,y)$, from where we do the second derivatives test process above.
 ### <u>[15.2]: Global Extrema and Optimization</u>
 If we restrict the domain of a two variable function, the resulting region $R\subseteq \mathbb{R}^2$ can be:
-- **Bounded**; meaning the region does not stretch to infinity in any direction
-- **Closed and bounded**; meaning the region is one which contains its boundary and does not stretch to infinity in any direction 
-- Neither closed nor bounded
+- **Bounded**; meaning the region does **not stretch to infinity in any direction**
+- **Closed**; meaning the region **contains its boundary**
+- **Closed and bounded**; meaning the region contains its boundary and does not stretch to infinity in any direction 
+- **Neither** closed nor bounded, such as the plane $\mathbb{R}^2$; if $R$ is not explicitly defined we assume $R=\mathbb{R}^2$
 
 **Extreme Value Theorem for Multivariable Functions:** if $f$ is a **continuous** function on a **closed and bounded** region $R\subset \mathbb{R}^2$, then $f$ has **both** a global maximum and a global minimum at some points in $R$
-- If $f$ is not continuous over $R$, or $R$ is not closed and bounded, then EVT cannot guarantee the existence of either global extremum
+- If $f$ is **not continuous** over $R$, **or** $R$ is **not closed and bounded**, then EVT cannot guarantee the existence of either global extremum
 - This is analogous to the single variable EVT, wherein a continuous function on a closed interval ($\mathbb{R}^2$ analog is a bounded and closed region) is guaranteed to have both global extrema, but no guarantee otherwise
 
 To locate **global extrema** for a function multivariable function on a region of its domain $R\subset \mathbb{R}^2$:
@@ -529,27 +530,24 @@ To locate **global extrema** for a function multivariable function on a region o
 - If $R$ is **not bounded**, then we need to check the limits of the function as we approach infinities (same as above)
 ### <u>[15.3]: Constrained Optimization</u>
 To optimize $f(x, y)$ subject to a constraint $g(x, y) = k$ for some constant $k\in \mathbb{R}$, we want to find the intersection points with the largest $f$ contour value on the graph of the $g$ contour $g(x, y) = k$
-- By definition of contours, extrema should occur at points where the contours of $f$ are tangent to $g(x, y) = k$; ie. at an extremum $(a,b)$, we should have $\nabla f(a,b)=\lambda\nabla g(a,b)$ for some constant $\lambda \in \mathbb{R}$ called the **Lagrange multiplier**
-	- The Lagrange multiplier is the **rate of change** of $f$ per unit increase in the level of the constraint function $g$
+- Such constrained extrema occur at points $(a,b)$ where $\nabla f(a,b)\perp g(x,y)=k$, since as you travel along $g$ in direction $\mathbf{g}$ we have $f_{\mathbf{d}}(x,y)=\nabla f(x,y)\cdot \mathbf{g}$ has a critical point at $f_{\mathbf{d}}=0$ when $\nabla f(x,y)\perp \mathbf{g}$
+	- Intuitively; if the objective function gradient is not perpendicular to the constraint, then we can move along the constraint in some direction by an infinitesimal amount and still change $f$
+- It follows that at such a point $(a,b)$ we also have $\nabla f(a,b)\parallel \nabla g(a,b)$ since $g=k$ is itself a level set of $g$, from which $\nabla f(a,b)=\lambda \nabla g(a,b)$ where $\lambda\in \mathbb{R}$ is called the **Lagrange Multiplier**
+	- It follows the Lagrange multiplier $\lambda$ is the **rate of change** of the extrema of $f$ per unit increase in the **level of the constraint** function $g$; recall magnitude of gradient is directional derivative in its direction
+	- To solve for $(a,b)$ we compute all the necessary partials and set up the equalities defined by the relation above, and then solve the system of equations $f_{x}(a,b)=\lambda g_{x}(a,b),\; f_{y}(a,b)=\lambda g_{y}(a,b),\; g(x,y)=k$
+		- Depending on the arithmetic, there are cases where it is easier to to solve from the Lagrange multiplier equality, ie. $\frac{f_{x}(a,b)}{g_{x}(a,b)}=\frac{f_{y}(a,b)}{g_{y}(a,b)}$
 
-However, $\nabla g$ may not always be well defined and nonzero; if $f(x,y)$ has an extrema subject to a constraint $g(x,y) = k$ at $(a,b)$, then $(a,b)$ satisfies **one** of:
-1. $(a,b)$ is an end point of $g(a,b) = k$
+However, $\nabla g$ may not always be **nonzero** and **well defined**; if $f(x,y)$ has an extrema subject to a constraint $g(x,y) = k$ at $(a,b)$, then $(a,b)$ satisfies **one** of:
+1. $(a,b)$ is an end point of the constraint $g(a,b) = k$
 2. $\nabla g(a,b) = \mathbf{0}$
-3. $\nabla f(a,b) = \lambda\nabla g(a,b)$; this is the happy path we defined above, and the condition that we check last
-	- We calculate all the necessary partials then set up the equality above, then substitute back into $g$ to solve for $a,b$ (or use Lagrangian shortcut below); ie. solving a system of **three** equations:
-		- $f_{x}=\lambda g_{x}$
-		- $f_{y}=\lambda g_{y}$
-		- $g(x,y)=k$
-We determine all $(a,b)$ that satisfy **any** of the conditions above, and evaluate $f$ to determine the correct extrema
+3. $\nabla f(a,b) = \lambda\nabla g(a,b)$; this is the happy path we defined above, and the condition that we check last	
+We determine all $(a,b)$ that satisfy **any** of the conditions above, then evaluate all $f(a,b)$ to determine the extrema
+
+Classifying extrema by direct comparison like above assumed that the **constraint function is a closed and bounded** shape (ex. a circle like $x^2 + y^2 = 1$), since then EVT guarantees that an absolute constrained maximum and minimum must exist
 
 If the constraint $g(x,y)\leq k$ is given by an inequality instead of equality, we use the following strategy:
-1. Find all points in the region $g(x, y) < k$ where $\nabla f=\mathbf{0}$ or undefined
-2. Find the local extrema of $f$ on the boundary $g(x,y) = k$ using the same process as above
-Then evaluate points found in the previous two steps and compare their values as usual
+1. Find the local extrema of $f$ on the boundary $g(x,y) = k$ using the Lagrange multiplier as above
+2. Find all points in the feasible set $g(x, y) < k$ (often with additional constraints $x,y\geq 0$) where $\nabla f=\mathbf{0}$ or undefined
+Then evaluate all points found in the previous two steps and compare their values as usual
 
-**Lagrangian Function:** $L(x,y,\lambda) = f(x,y)-\lambda(g(x,y)-k)$
-- Then $(a,b)$ is an extremum under the constraint $g(x,y)=k$ with Lagrange multiplier $\lambda_{c}$ iff $\nabla L(a,b,\lambda_{c})=0$
-	- This gradient gives us a system of equations to solve for $(a,b)$ as a shortcut
-	- Note, endpoints of $g$ still have to be checked
-
-If the **constraint function is a closed and bounded** shape (ex. a circle like $x^2 + y^2 = 1$) then EVT guarantees that an absolute maximum and minimum must exist; in this case simply evaluate the objective function $f$ at all the points you found and classify the extrema by direct comparison   
+   
